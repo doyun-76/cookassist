@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>요리 도우미 | 집에 있는 재료로 만드는 한 끼</title>
+<style>
+:root{--green:#258653;--green-dark:#17643c;--mint:#eaf6ee;--cream:#fff8ed;--ink:#24332a;--muted:#718078;--line:#e5ece7;--white:#fff;--shadow:0 12px 34px rgba(32,73,48,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f7faf7;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:1.6}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:21px;font-weight:850;color:var(--green-dark);text-decoration:none;white-space:nowrap}.navlinks{display:flex;gap:8px;flex-wrap:wrap}.navlinks a{color:#53635a;text-decoration:none;font-size:14px;padding:8px 11px;border-radius:20px}.navlinks a:hover{background:var(--mint);color:var(--green-dark)}
+.hero{margin:28px auto 22px;background:linear-gradient(115deg,#fff3df,#edf8ef);border-radius:26px;padding:clamp(26px,5vw,54px);display:grid;grid-template-columns:1.4fr .8fr;align-items:center;gap:24px;overflow:hidden}.eyebrow{color:var(--green);font-weight:800;font-size:13px;letter-spacing:.04em}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:10px 0 14px;letter-spacing:-.04em}.hero p{margin:0;color:#637168;max-width:560px}.hero-art{font-size:clamp(100px,17vw,170px);text-align:center;filter:drop-shadow(0 12px 10px #b9c9b255)}
+main{padding-bottom:42px}.section{background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);margin:18px 0;box-shadow:var(--shadow)}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.section h2{font-size:22px;margin:0 0 5px;letter-spacing:-.03em}.sub{color:var(--muted);font-size:14px;margin:0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:#fff;color:#58665e;border-radius:999px;padding:9px 15px;font-weight:700}.tab.active{background:var(--green);border-color:var(--green);color:white}.panel{display:none}.panel.active{display:block}.ingredient-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ingredient-group{border:1px solid var(--line);padding:14px;border-radius:4px;min-width:0}.ingredient-entry{display:flex;align-items:center;gap:7px;margin:7px 0}.ingredient-toggle{flex:1;min-width:0;text-align:left}.ingredient-delete{border:1px solid var(--ism-color-border);background:transparent;color:var(--ism-color-muted);padding:6px 9px;border-radius:2px}.group-title{font-weight:800;margin:0 0 9px;font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid #dfe9e2;background:#fbfdfb;color:#425249;border-radius:999px;padding:8px 12px;font-size:14px}.chip.selected{background:var(--mint);border-color:#8bc6a0;color:var(--green-dark);font-weight:800}.selected-box{margin:18px 0 12px;padding:13px 15px;background:#f6faf7;border-radius:14px;min-height:48px;font-size:14px;color:#56645b}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 17px;font-weight:800;background:var(--green);color:white}.btn:hover{background:var(--green-dark)}.btn.secondary{background:#edf5ef;color:var(--green-dark)}.btn.ghost{background:white;color:#53635a;border:1px solid var(--line)}.btn.danger{background:#fff0ef;color:#b13c32}.btn.small{padding:7px 11px;font-size:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:14px;font-weight:750}.field input,.field textarea,.field select{width:100%;border:1px solid #dce6df;border-radius:12px;padding:11px 12px;background:white;color:var(--ink);outline:none}.field input:focus,.field textarea:focus{border-color:#70b68a;box-shadow:0 0 0 3px #25865318}.field textarea{min-height:92px;resize:vertical}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.recipe-card{border:1px solid var(--line);border-radius:17px;padding:15px;background:#fff;display:flex;flex-direction:column;gap:9px}.recipe-top{display:flex;gap:12px;align-items:center}.food-icon{width:54px;height:54px;border-radius:15px;background:var(--cream);display:grid;place-items:center;font-size:29px;flex:none}.recipe-card h3{margin:0;font-size:17px}.meta{font-size:12px;color:var(--muted)}.recipe-card p{font-size:13px;color:#5f6c64;margin:0}.tag{display:inline-block;background:#eff7f1;color:var(--green-dark);font-size:12px;font-weight:750;border-radius:20px;padding:4px 9px}.empty{padding:25px;text-align:center;color:var(--muted);background:#f8faf8;border-radius:15px;grid-column:1/-1}.notice{background:#fff8e9;border:1px solid #f4e5c5;color:#75603b;padding:13px 15px;border-radius:13px;font-size:13px;margin-top:12px}
+.sub-result{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:16px;background:#fbfdfb}.sub-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.sub-row:last-child{border:0}.sub-row strong{color:var(--green-dark)}
+.my-recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.saved-item{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}.saved-item h3{font-size:15px;margin:0}.saved-item p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{background:#f6faf7;border-radius:14px;padding:15px}.step b{display:block;color:var(--green);font-size:13px;margin-bottom:5px}.step span{font-size:13px;color:#58665e}
+footer{text-align:center;padding:28px 16px 36px;color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#24332a;color:white;padding:11px 17px;border-radius:999px;box-shadow:var(--shadow);z-index:30;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:700px){.nav{height:auto;min-height:62px;align-items:flex-start;padding:13px 0;flex-direction:column}.navlinks{width:100%;overflow-x:auto;flex-wrap:nowrap}.navlinks a{white-space:nowrap;padding:6px 9px}.hero{grid-template-columns:1fr;gap:5px}.hero-art{font-size:95px}.ingredient-groups,.results,.my-recipes{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.field-row{grid-template-columns:1fr}.section-head{flex-direction:column}.saved-item{align-items:flex-start}.saved-item .actions{flex-direction:column}}
+@media(max-width:390px){.wrap{width:calc(100% - 22px)}.steps{grid-template-columns:1fr 1fr}.chip{font-size:13px;padding:7px 10px}}
+
+/* Minimalism theme: user-provided design tokens */
+:root {
+  --ism-color-1: #FFFFFF;
+  --ism-color-2: #1A1A1A;
+  --ism-color-3: #F5F5F5;
+  --ism-color-4: #E0E0E0;
+  --ism-color-background: #1A1A1A;
+  --ism-color-foreground: #FFFFFF;
+  --ism-color-accent: #F5F5F5;
+  --ism-color-surface: #2C2C2C;
+  --ism-color-muted: #818181;
+  --ism-color-border: #4C4C4C;
+  --ism-gutter: 24px;
+  --ism-space-min: 32px;
+  --ism-space-max: 64px;
+  --ism-page-margin: 5vw;
+  --ism-line-height: 1.6;
+  --ism-letter-spacing: -0.02em;
+  --ism-motion-duration: 300ms;
+  --ism-motion-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --green: #FFFFFF;
+  --green-dark: #FFFFFF;
+  --mint: #3A3A3A;
+  --cream: #3A3A3A;
+  --ink: #FFFFFF;
+  --muted: #818181;
+  --line: #4C4C4C;
+  --white: #2C2C2C;
+  --shadow: 0 10px 30px rgba(0,0,0,.16);
+}
+body { background: var(--ism-color-background); color: var(--ism-color-foreground); letter-spacing: var(--ism-letter-spacing); }
+header { background: rgba(26,26,26,.96); border-color: var(--ism-color-border); }
+.brand, .navlinks a:hover, .eyebrow, .group-title, .sub-row strong, .step b { color: var(--ism-color-foreground); }
+.navlinks a { color: var(--ism-color-muted); }
+.navlinks a:hover { background: var(--ism-color-surface); }
+.hero { background: var(--ism-color-surface); border: 1px solid var(--ism-color-border); border-radius: 4px; }
+.hero p, .sub, .meta, .recipe-card p, .step span, footer { color: var(--ism-color-muted); }
+.section { background: var(--ism-color-surface); border: 1px solid var(--ism-color-border); border-radius: 4px; box-shadow: none; }
+.tab, .chip, .btn.ghost { background: transparent; color: var(--ism-color-foreground); border: 1px solid var(--ism-color-border); border-radius: 2px; }
+.tab.active, .chip.selected { background: var(--ism-color-accent); color: var(--ism-color-background); border-color: var(--ism-color-accent); }
+.chip { color: var(--ism-color-foreground); }
+.selected-box, .empty, .step, .sub-result { background: #242424; color: var(--ism-color-muted); border: 1px solid var(--ism-color-border); border-radius: 2px; }
+.btn { background: var(--ism-color-accent); color: var(--ism-color-background); border-radius: 2px; transition: opacity var(--ism-motion-duration) var(--ism-motion-easing); }
+.btn:hover { background: var(--ism-color-1); opacity: .86; }
+.btn.secondary { background: #3A3A3A; color: var(--ism-color-foreground); border: 1px solid var(--ism-color-border); }
+.btn.danger { background: #3A3030; color: #FFFFFF; border: 1px solid #665050; }
+.field input, .field textarea, .field select { background: #202020; color: var(--ism-color-foreground); border: 1px solid var(--ism-color-border); border-radius: 2px; }
+.field input::placeholder, .field textarea::placeholder { color: var(--ism-color-muted); }
+.field input:focus, .field textarea:focus { border-color: var(--ism-color-3); box-shadow: 0 0 0 2px rgba(245,245,245,.12); }
+.recipe-card, .saved-item { background: #242424; border: 1px solid var(--ism-color-border); border-radius: 2px; }
+.food-icon { background: #3A3A3A; border-radius: 2px; }
+.tag { background: #3A3A3A; color: var(--ism-color-foreground); border: 1px solid var(--ism-color-border); border-radius: 2px; }
+.notice { background: #292929; color: #D0D0D0; border: 1px solid var(--ism-color-border); border-radius: 2px; }
+.sub-row { border-color: var(--ism-color-border); }
+footer { background: var(--ism-color-background); }
+.toast { background: var(--ism-color-1); color: var(--ism-color-2); border-radius: 2px; }
+button, input, textarea, select { font-family: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ism-color-1); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="#">🍳 요리 도우미</a>
+  <nav class="navlinks"><a href="#ingredients">재료로 요리 찾기</a><a href="#substitute">재료 대체하기</a><a href="#myrecipes">나만의 레시피</a></nav>
+</div></header>
+<div class="wrap">
+<section class="hero">
+  <div><div class="eyebrow">YOUR LITTLE HOME COOKING HELPER</div><h1>집에 있는 재료로<br>오늘 뭐 먹지?</h1><p>냉장고, 냉동실, 찬장에 있는 재료를 직접 등록해 보세요. 보유한 재료로 만들 수 있는 요리를 추천해 드릴게요.</p></div>
+  <div class="hero-art" aria-hidden="true">🥘</div>
+</section>
+<main>
+<section class="section" id="ingredients">
+  <div class="section-head"><div><h2>① 재료 선택</h2><p class="sub">냉장고·냉동실·실온에 보관 중인 재료를 직접 입력하고 저장하세요.</p></div></div>
+  <div class="field-row">
+    <div class="field"><label for="newIngredient">재료 이름</label><input id="newIngredient" maxlength="30" placeholder="예: 양파, 쌀, 식용유"></div>
+    <div class="field"><label for="ingredientStorage">보관 장소</label><select id="ingredientStorage"><option value="냉장">냉장</option><option value="냉동">냉동</option><option value="실온">실온·찬장</option></select></div>
+  </div>
+  <div class="actions"><button class="btn" type="button" id="addIngredient">재료 저장하기</button></div>
+  <div class="notice">재료를 쉼표로 구분해 한 번에 입력할 수도 있어요. 예: 쌀, 식용유, 라면</div>
+  <div id="ingredientGroups" class="ingredient-groups" style="margin-top:18px"></div>
+  <p class="sub" style="margin:10px 0 0">※ 저장한 재료는 현재 브라우저와 기기에 보관돼요. 집과 학교 컴퓨터 사이에서 자동으로 공유되지는 않아요.</p>
+  <div class="selected-box" id="selectedIngredients">요리 추천에 사용할 재료를 선택해 주세요.</div>
+  <div class="actions"><button class="btn" id="findRecipes">이 재료로 요리 찾기</button><button class="btn ghost" id="clearIngredients">선택 초기화</button></div>
+  <div id="recommendations" class="results" style="margin-top:16px"></div>
+</section>
+
+<section class="section" id="substitute">
+  <div class="section-head"><div><h2>② 없는 재료 대체하기</h2><p class="sub">계란·우유·김치처럼 흔한 재료보다는, 한 번 쓰려고 사기 부담스러운 소스·조미료·대용량 재료를 중심으로 대체 방법을 안내해요.</p></div></div>
+  <div class="field"><label for="dishName">요리 이름 (참고용·선택)</label><input id="dishName" placeholder="예: 굴소스 볶음밥"><p class="sub">요리 이름 자체를 자동 분석하지는 않아요. 아래 요리 유형과 재료 사용 방식을 기준으로 판단해요.</p></div>
+  <div class="field"><label for="dishType">요리 유형</label><select id="dishType"><option value="">요리 유형을 선택해 주세요</option><option value="stirfry">볶음·덮밥</option><option value="soup">국물·찌개</option><option value="pasta">파스타·소스</option><option value="braise">조림·양념</option><option value="baking">베이킹·디저트</option><option value="other">기타</option></select></div>
+  <div class="field"><label>대체가 필요한 재료</label><div class="chips" id="missingIngredients"></div></div>
+  <div class="field"><label for="ingredientPurpose">이 재료를 어떤 용도로 사용하나요?</label><select id="ingredientPurpose"><option value="">재료를 먼저 선택해 주세요</option></select><p class="sub" id="purposeHint">같은 재료라도 요리에 쓰이는 방식에 따라 대체 가능 여부가 달라져요.</p></div>
+  <div class="field-row"><div class="field"><label for="originalAmount">레시피에 필요한 양</label><input id="originalAmount" type="number" min="0" step="any" value="200"></div><div class="field"><label for="amountUnit">기준 단위</label><select id="amountUnit" disabled><option value="ml">ml</option></select></div></div>
+  <div class="field"><label for="replacementChoice">대체 방법</label><select id="replacementChoice"><option value="auto">조건에 맞는 대체 방법 자동 선택</option></select></div>
+  <button class="btn" id="showSubstitute">대체 재료 확인하기</button>
+  <div id="substituteResult" aria-live="polite"></div>
+  <div class="notice">※ 대체재는 원래 재료와 맛·향·농도가 완전히 같지 않아요. 요리 유형과 재료의 사용 목적이 맞지 않으면 억지로 대체하지 않고 추천을 보류해요. 알레르기가 있다면 대체재의 원재료 표시도 확인해 주세요.</div>
+</section>
+
+<section class="section" id="myrecipes">
+  <div class="section-head"><div><h2>③ 나만의 레시피</h2><p class="sub">직접 레시피를 등록하거나 저장한 레시피를 수정할 수 있어요.</p></div></div>
+  <form id="recipeForm">
+    <input type="hidden" id="editId">
+    <div class="field"><label for="recipeName">요리 이름</label><input id="recipeName" required maxlength="60" placeholder="예: 참치마요 덮밥"></div>
+    <div class="field"><label for="recipeIngredients">재료와 분량</label><textarea id="recipeIngredients" required placeholder="예: 밥 1공기, 참치 1캔, 마요네즈 1큰술"></textarea></div>
+    <div class="field"><label for="recipeSteps">조리 순서</label><textarea id="recipeSteps" required placeholder="1. 밥을 준비한다.&#10;2. 참치와 마요네즈를 섞는다.&#10;3. 밥 위에 올려 완성한다."></textarea></div>
+    <div class="field-row"><div class="field"><label for="recipeTime">조리 시간 (분)</label><input id="recipeTime" type="number" min="1" max="600" value="15"></div><div class="field"><label for="recipeLevel">난이도</label><select id="recipeLevel"><option>쉬움</option><option>보통</option><option>어려움</option></select></div></div>
+    <div class="actions"><button class="btn" type="submit" id="saveRecipe">레시피 저장하기</button><button class="btn ghost" type="button" id="cancelEdit" hidden>수정 취소</button></div>
+  </form>
+  <div style="height:1px;background:var(--line);margin:22px 0"></div>
+  <h3 style="font-size:17px;margin:0 0 12px">내가 저장한 레시피</h3>
+  <div class="my-recipes" id="savedRecipes"></div>
+  <p class="sub" style="margin-top:12px">저장한 내용은 현재 브라우저에 보관됩니다. 다른 기기와 자동으로 공유되지는 않아요.</p>
+</section>
+
+<section class="section" id="guide">
+  <div class="section-head"><div><h2>처음 사용하는 분들을 위한 안내</h2><p class="sub">네 단계면 오늘의 한 끼 준비 끝!</p></div></div>
+  <div class="steps"><div class="step"><b>STEP 01</b><span>집에 있는 재료를 등록하고 선택해요.</span></div><div class="step"><b>STEP 02</b><span>만들 수 있는 요리를 확인해요.</span></div><div class="step"><b>STEP 03</b><span>부족한 재료는 대체 방법을 확인해요.</span></div><div class="step"><b>STEP 04</b><span>나만의 레시피를 저장해요.</span></div></div>
+</section>
+</main>
+</div>
+<footer>🍳 요리 도우미 · 누구나 쉽게 시작하는 집밥<br>레시피와 대체 비율은 참고용이며, 알레르기 및 식품 안전 정보를 반드시 확인하세요.<br>© 2026 요리 도우미</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const recipes=[
+ {name:"김치볶음밥",icon:"🍳",time:15,level:"쉬움",ingredients:["밥","김치","계란","대파"],optional:["대파"],steps:["김치와 대파를 잘게 썰어요.","팬에 기름을 두르고 김치를 볶아요.","밥을 넣고 골고루 볶아요.","계란 프라이를 올리면 완성!"]},
+ {name:"계란볶음밥",icon:"🍚",time:10,level:"쉬움",ingredients:["밥","계란","대파"],optional:["대파"],steps:["대파를 송송 썰어요.","팬에 기름을 두르고 계란을 볶아요.","밥을 넣고 대파와 함께 볶아요.","소금으로 간을 맞춰요."]},
+ {name:"두부김치",icon:"🥘",time:15,level:"쉬움",ingredients:["두부","김치","대파"],optional:["대파"],steps:["두부를 먹기 좋게 썰어 데워요.","김치를 팬에 볶아요.","두부와 볶은 김치를 함께 담아요."]},
+ {name:"참치마요 덮밥",icon:"🍙",time:8,level:"쉬움",ingredients:["밥","참치","계란"],optional:["계란"],steps:["참치의 기름을 빼요.","밥 위에 참치를 올려요.","마요네즈가 있다면 뿌려 완성해요."]},
+ {name:"감자채볶음",icon:"🥔",time:15,level:"쉬움",ingredients:["감자","양파","당근"],optional:["양파","당근"],steps:["감자와 채소를 가늘게 썰어요.","팬에 기름을 두르고 감자를 볶아요.","채소를 넣고 익을 때까지 볶아요."]},
+ {name:"햄계란덮밥",icon:"🍳",time:12,level:"쉬움",ingredients:["밥","햄","계란","양파"],optional:["양파"],steps:["햄과 양파를 썰어요.","팬에서 햄과 양파를 볶아요.","계란을 익혀 밥 위에 올려요."]},
+ {name:"토마토 없는 간단 파스타",icon:"🍝",time:20,level:"보통",ingredients:["파스타면","마늘","버터","치즈"],optional:["치즈"],steps:["파스타면을 삶아요.","팬에 마늘과 버터를 볶아요.","면과 면수를 넣고 섞어요.","치즈가 있다면 뿌려 마무리해요."]}
+];
+let selected=new Set();
+const INVENTORY_KEY="cookingHelperIngredients";
+function getInventory(){
+ try{const data=JSON.parse(localStorage.getItem(INVENTORY_KEY)||"[]");return Array.isArray(data)?data.filter(x=>x&&typeof x.name==="string"&&x.name.trim()):[]}
+ catch(e){return []}
+}
+function saveInventory(items){localStorage.setItem(INVENTORY_KEY,JSON.stringify(items))}
+function addIngredients(){
+ const raw=$("newIngredient").value.trim();
+ if(!raw){toast("추가할 재료 이름을 입력해 주세요.");$("newIngredient").focus();return}
+ const names=[...new Set(raw.split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean))];
+ const storage=$("ingredientStorage").value;const inventory=getInventory();let added=0,duplicates=0;
+ names.forEach(name=>{if(inventory.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase())){duplicates++;return}inventory.push({id:String(Date.now())+"_"+Math.random().toString(36).slice(2,8),name,storage});added++});
+ try{saveInventory(inventory);$("newIngredient").value="";renderIngredients();toast(added?`${added}개 재료를 저장했어요.${duplicates?` 중복 ${duplicates}개는 제외했어요.`:""}`:"이미 등록된 재료예요.")}
+ catch(e){toast("저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.")}
+}
+function deleteIngredient(id){
+ const item=getInventory().find(x=>x.id===id);if(!item)return;
+ if(!confirm(`'${item.name}' 재료를 목록에서 삭제할까요?`))return;
+ saveInventory(getInventory().filter(x=>x.id!==id));selected.delete(item.name);renderIngredients();$("recommendations").innerHTML="";
+}
+
+const $=id=>document.getElementById(id);
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
+function renderIngredients(){
+ const inventory=getInventory();const groups=["냉장","냉동","실온"];const labels={"냉장":"냉장 보관","냉동":"냉동 보관","실온":"실온·찬장 보관"};
+ $("ingredientGroups").innerHTML=groups.map(group=>{
+  const items=inventory.filter(x=>x.storage===group);
+  return `<div class="ingredient-group"><p class="group-title">${labels[group]} <span style="color:var(--ism-color-muted);font-weight:400">(${items.length})</span></p>${items.length?items.map(item=>`<div class="ingredient-entry"><button type="button" class="chip ingredient-toggle ${selected.has(item.name)?"selected":""}" data-ing="${escapeHTML(item.name)}" aria-pressed="${selected.has(item.name)}">${escapeHTML(item.name)}</button><button type="button" class="ingredient-delete" data-delete-ing="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.name)} 삭제">삭제</button></div>`).join(""):'<p class="sub">아직 등록된 재료가 없어요.</p>'}</div>`;
+ }).join("");
+ $("ingredientGroups").querySelectorAll("[data-ing]").forEach(btn=>btn.addEventListener("click",()=>{const x=btn.dataset.ing;selected.has(x)?selected.delete(x):selected.add(x);renderIngredients()}));
+ $("ingredientGroups").querySelectorAll("[data-delete-ing]").forEach(btn=>btn.addEventListener("click",()=>deleteIngredient(btn.dataset.deleteIng)));
+ $("selectedIngredients").textContent=selected.size?"요리 추천에 사용할 재료: "+[...selected].join(", "):"요리 추천에 사용할 재료를 선택해 주세요.";
+}
+function renderRecommendations(){
+ const chosen=[...selected];const target=$("recommendations");
+ if(!chosen.length){target.innerHTML='<div class="empty">먼저 등록한 재료 중 요리 추천에 사용할 재료를 선택해 주세요.</div>';return}
+ const ranked=recipes.map(r=>{const matched=r.ingredients.filter(x=>chosen.includes(x));const missing=r.ingredients.filter(x=>!chosen.includes(x)&&!r.optional.includes(x));return {...r,matched,missing,score:matched.length/r.ingredients.length}}).filter(r=>r.matched.length>0).sort((a,b)=>a.missing.length-b.missing.length||b.score-a.score);
+ if(!ranked.length){target.innerHTML='<div class="empty">선택한 재료로 바로 만들 수 있는 예시 레시피를 찾지 못했어요. 재료를 더 선택해 보세요.</div>';return}
+ target.innerHTML=ranked.slice(0,6).map(r=>`<article class="recipe-card"><div class="recipe-top"><div class="food-icon">${r.icon}</div><div><h3>${r.name}</h3><div class="meta">⏱ ${r.time}분 · 난이도 ${r.level}</div></div></div><p>사용 가능: ${r.matched.join(", ")}</p><p>${r.missing.length?"추가 필요: "+r.missing.join(", "):"필요 재료를 모두 가지고 있어요!"}</p><div><span class="tag">${r.missing.length?"일부 재료 추가 필요":"바로 만들 수 있어요"}</span></div><details><summary style="cursor:pointer;font-size:13px;font-weight:750;color:var(--green-dark)">간단 조리 순서 보기</summary><ol style="font-size:13px;padding-left:20px">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol></details></article>`).join("");
+}
+
+const substituteIngredients = {
+ "치킨스톡": {
+  unit:"ml", amount:200,
+  purposes:[
+   {value:"stock-base",label:"국물·소스의 육수 또는 액체 베이스",hint:"국물이나 소스의 기본 액체로 사용하는 경우예요."},
+   {value:"small-seasoning",label:"볶음·덮밥에 소량 넣어 감칠맛 보충",hint:"이미 간장·고추장 등 다른 양념이 들어가는 요리인지 확인해 주세요."}
+  ]
+ },
+ "굴소스": {
+  unit:"큰술", amount:1,
+  purposes:[
+   {value:"stir-fry-seasoning",label:"볶음·덮밥의 보조 양념",hint:"굴소스가 여러 양념 중 하나로 조금 들어가는 경우예요."},
+   {value:"main-flavor",label:"요리나 소스의 핵심 맛",hint:"굴소스 맛이 요리의 중심이면 대체가 어려울 수 있어요."}
+  ]
+ },
+ "버터": {
+  unit:"g", amount:100,
+  purposes:[
+   {value:"melted-or-saute",label:"녹여 넣거나 팬에 볶는 용도",hint:"녹인 버터를 반죽에 넣거나 팬에서 재료를 볶는 경우예요."},
+   {value:"creamed",label:"설탕과 섞어 크림화하는 용도",hint:"쿠키·케이크 반죽에서 버터와 설탕을 휘핑하는 방식이에요."},
+   {value:"cold-pastry",label:"차갑게 잘라 페이스트리·반죽에 넣는 용도",hint:"차가운 버터 층이 식감을 만드는 레시피예요."}
+  ]
+ },
+ "생크림": {
+  unit:"ml", amount:200,
+  purposes:[
+   {value:"cooking-cream",label:"파스타·수프·소스에 섞는 용도",hint:"가열하는 소스나 수프에 넣어 농도와 고소함을 더하는 경우예요."},
+   {value:"whipping-cream",label:"휘핑해서 케이크·디저트에 올리는 용도",hint:"공기를 넣어 단단한 거품을 만드는 경우예요."}
+  ]
+ },
+ "미림": {
+  unit:"큰술", amount:1,
+  purposes:[
+   {value:"heated-seasoning",label:"조림·볶음 양념에 넣고 가열하는 용도",hint:"가열 조리에서 단맛과 윤기, 향을 더하는 경우예요."},
+   {value:"unheated-sauce",label:"가열하지 않는 소스·드레싱에 사용",hint:"알코올 향과 단맛이 그대로 남을 수 있어 대체를 권하기 어려워요."}
+  ]
+ }
+};
+let missingSelected="치킨스톡";
+function renderMissing(){
+ const names=Object.keys(substituteIngredients);
+ $("missingIngredients").innerHTML=names.map(x=>`<button type="button" class="chip ${missingSelected===x?"selected":""}" data-missing="${escapeHTML(x)}" aria-pressed="${missingSelected===x}">${escapeHTML(x)}</button>`).join("");
+ $("missingIngredients").querySelectorAll("[data-missing]").forEach(b=>b.addEventListener("click",()=>{
+  missingSelected=b.dataset.missing;
+  const item=substituteIngredients[missingSelected];
+  $("originalAmount").value=item.amount;
+  $("amountUnit").innerHTML=`<option value="${item.unit}">${item.unit}</option>`;
+  $("substituteResult").innerHTML="";
+  renderMissing();renderPurposeOptions();renderReplacementOptions();
+ }));
+ const item=substituteIngredients[missingSelected];
+ $("amountUnit").innerHTML=`<option value="${item.unit}">${item.unit}</option>`;
+ renderPurposeOptions();
+}
+function renderPurposeOptions(){
+ const item=substituteIngredients[missingSelected];
+ $("ingredientPurpose").innerHTML='<option value="">재료 사용 방식을 선택해 주세요</option>'+item.purposes.map(p=>`<option value="${p.value}">${p.label}</option>`).join("");
+ updatePurposeHint();
+}
+function updatePurposeHint(){
+ const item=substituteIngredients[missingSelected];
+ const purpose=item.purposes.find(p=>p.value===$("ingredientPurpose").value);
+ $("purposeHint").textContent=purpose?purpose.hint:"같은 재료라도 요리에 쓰이는 방식에 따라 대체 가능 여부가 달라져요.";
+}
+function getSubstituteOptions(){
+ const dish=$("dishType").value;
+ const purpose=$("ingredientPurpose").value;
+ if(!dish||!purpose)return [];
+ if(missingSelected==="치킨스톡"){
+  if(purpose==="stock-base"&&(dish==="soup"||dish==="pasta")){
+   const options=[{key:"vegetable-stock",name:"채소육수 또는 버섯육수",status:"조건부 가능",note:"원래 양과 같은 양부터 사용하세요. 치킨스톡보다 닭고기 풍미는 약하고, 버섯육수는 향이 더 진할 수 있어요. 소금은 마지막에 맛을 보고 조절하세요."}];
+   if(dish==="soup")options.push({key:"anchovy-stock",name:"멸치·다시마 육수",status:"국물 요리에서 조건부 가능",note:"국·찌개에서는 사용할 수 있지만 맛이 한국식 육수 방향으로 바뀌어요. 크림 파스타나 서양식 소스에는 권하지 않아요."});
+   return options;
+  }
+  if(purpose==="small-seasoning"&&dish==="stirfry")return [{key:"water-season",name:"물로 양을 보충하고 간 조절",status:"비상 대체",note:"물은 감칠맛을 대신하지 못해요. 볶음에 다른 양념이 충분히 들어가는 경우에만 같은 양의 물을 조금씩 넣고, 마지막에 간을 조절하세요. 육수 맛이 중요한 요리에는 맞지 않아요."}];
+  return [];
+ }
+ if(missingSelected==="굴소스"){
+  if(purpose==="stir-fry-seasoning"&&(dish==="stirfry"||dish==="braise"))return [{key:"soy-sugar",name:"간장 + 설탕",status:"조건부 가능",note:"굴소스 1큰술을 기준으로 간장 1큰술과 설탕 1/2작은술부터 섞어 보세요. 짠맛과 단맛을 보완하는 방법이지 굴 특유의 감칠맛과 점도를 똑같이 재현하지는 못해요. 간장에는 대두·밀이 포함될 수 있으니 표시를 확인하세요."}];
+  return [];
+ }
+ if(missingSelected==="버터"){
+  if(purpose==="melted-or-saute"&&(dish==="stirfry"||dish==="pasta"||dish==="baking"))return [{key:"oil",name:"향이 강하지 않은 식용유",status:"조건부 가능",note:"버터를 녹여 넣거나 팬에 볶는 경우에만 시작점으로 사용할 수 있어요. 버터 양의 약 75%를 식용유로 사용하고, 버터 향과 풍미는 줄어들어요. 설탕과 버터를 크림화하거나 차가운 버터 층이 필요한 반죽에는 사용하지 마세요."}];
+  return [];
+ }
+ if(missingSelected==="생크림"){
+  if(purpose==="cooking-cream"&&(dish==="pasta"||dish==="soup"))return [{key:"milk-butter",name:"우유 + 버터",status:"가열 소스에서 조건부 가능",note:"생크림 240ml 기준 우유 240ml와 버터 약 113g을 섞는 방법이에요. 생크림처럼 휘핑되지는 않으며, 가열하는 소스나 수프에서만 사용하세요. 따뜻하게 데운 우유에 녹인 버터를 넣고 블렌더로 약 2분 섞어 유화해 주세요."}];
+  return [];
+ }
+ if(missingSelected==="미림"){
+  if(purpose==="heated-seasoning"&&(dish==="braise"||dish==="stirfry"))return [{key:"sake-sugar",name:"청주(또는 단맛이 적은 맛술) + 설탕",status:"조건부 가능",note:"미림 1큰술 기준 청주 1큰술과 설탕 1작은술부터 사용하세요. 맛술 제품은 이미 단맛이나 염분이 들어 있을 수 있으니 제품 표시를 확인하고 설탕·간장을 줄여 조절하세요."}];
+  return [];
+ }
+ return [];
+}
+function renderReplacementOptions(){
+ const options=getSubstituteOptions();
+ $("replacementChoice").innerHTML=options.length?'<option value="auto">추천 대체 방법 자동 선택</option>'+options.map((o,i)=>`<option value="${i}">${o.name}</option>`).join(""):'<option value="none">선택한 조건에 맞는 추천 없음</option>';
+}
+function calculateSubstituteAmount(key,amount){
+ const n=Number(amount)||0;
+ if(key==="vegetable-stock"||key==="anchovy-stock")return `약 ${formatAmount(n)} ml`;
+ if(key==="water-season")return `물 약 ${formatAmount(n)} ml부터 조금씩`;
+ if(key==="soy-sugar")return `간장 ${formatAmount(n)} 큰술 + 설탕 ${formatAmount(n*0.5)} 작은술`;
+ if(key==="oil")return `식용유 약 ${formatAmount(n*0.75)} g (버터 ${formatAmount(n)} g 기준, 대략적인 시작량)`;
+ if(key==="milk-butter")return `우유 ${formatAmount(n)} ml + 버터 약 ${formatAmount(n*113/240)} g`;
+ if(key==="sake-sugar")return `청주 ${formatAmount(n)} 큰술 + 설탕 ${formatAmount(n)} 작은술`;
+ return "레시피와 조리법을 확인해 주세요.";
+}
+function showSubstitute(){
+ const dish=$("dishType").value;
+ const purpose=$("ingredientPurpose").value;
+ if(!dish||!purpose){$("substituteResult").innerHTML='<div class="sub-result"><strong>요리 유형과 재료 사용 방식을 먼저 선택해 주세요.</strong><p class="sub">재료 이름만으로 대체재를 정하지 않고, 어떤 요리에 어떤 역할로 들어가는지 확인해요.</p></div>';return;}
+ const options=getSubstituteOptions();
+ if(!options.length){
+  const safeMessage=missingSelected==="버터"&&purpose!=="melted-or-saute"?"이 용도에서는 식용유로 바꾸면 반죽의 구조나 식감이 달라질 수 있어 대체를 권하지 않아요.":missingSelected==="생크림"&&purpose==="whipping-cream"?"휘핑용 생크림은 공기를 머금고 형태를 유지하는 역할이 있어 우유+버터로 대체할 수 없어요.":missingSelected==="굴소스"&&purpose==="main-flavor"?"굴소스가 요리의 핵심 맛이라면 간장만으로는 굴의 감칠맛과 농도를 재현하기 어려워요.":"선택한 요리 유형과 재료의 사용 방식에는 신뢰할 만한 대체 방법을 확인하지 못했어요. 원래 재료를 사용하거나 레시피 자체를 바꾸는 편이 안전해요.";
+  $("substituteResult").innerHTML=`<div class="sub-result"><div class="sub-row"><span>원래 재료</span><strong>${escapeHTML(missingSelected)}</strong></div><div class="sub-row"><span>추천 결과</span><strong>대체를 권하지 않음</strong></div><p class="sub">${safeMessage}</p></div>`;
+  return;
+ }
+ const rawChoice=$("replacementChoice").value;
+ const index=rawChoice==="auto"?0:Number(rawChoice);
+ const option=options[index]||options[0];
+ const amount=Math.max(0,Number($("originalAmount").value)||0);
+ const dishName=$("dishName").value.trim();
+ const resultAmount=calculateSubstituteAmount(option.key,amount);
+ $("substituteResult").innerHTML=`<div class="sub-result"><div class="sub-row"><span>요리 유형</span><strong>${$("dishType").selectedOptions[0].textContent}</strong></div>${dishName?`<div class="sub-row"><span>요리 이름</span><strong>${escapeHTML(dishName)}</strong></div>`:""}<div class="sub-row"><span>없는 재료</span><strong>${escapeHTML(missingSelected)} ${formatAmount(amount)} ${escapeHTML($("amountUnit").value)}</strong></div><div class="sub-row"><span>대체 방법</span><strong>${escapeHTML(option.name)}</strong></div><div class="sub-row"><span>사용량</span><strong>${escapeHTML(resultAmount)}</strong></div><div class="sub-row"><span>판단</span><strong>${escapeHTML(option.status)}</strong></div><p class="sub" style="margin:12px 0 0">${escapeHTML(option.note)}</p></div>`;
+}
+function formatAmount(n){return Number.isInteger(n)?n:Number(n.toFixed(1))}
+$("dishType").addEventListener("change",()=>{$("substituteResult").innerHTML="";renderReplacementOptions();});
+$("ingredientPurpose").addEventListener("change",()=>{$("substituteResult").innerHTML="";updatePurposeHint();renderReplacementOptions();});
+function getSaved(){try{return JSON.parse(localStorage.getItem("cookingHelperRecipes")||"[]")}catch(e){return []}}
+function setSaved(items){localStorage.setItem("cookingHelperRecipes",JSON.stringify(items))}
+function renderSaved(){
+ const items=getSaved();const el=$("savedRecipes");
+ if(!items.length){el.innerHTML='<div class="empty">아직 저장한 레시피가 없어요. 위에서 첫 레시피를 등록해 보세요!</div>';return}
+ el.innerHTML=items.map(r=>`<div class="saved-item"><div><h3>${escapeHTML(r.name)}</h3><p>${r.time}분 · ${escapeHTML(r.level)}</p></div><div class="actions"><button class="btn secondary small" data-edit="${r.id}">수정</button><button class="btn danger small" data-delete="${r.id}">삭제</button></div></div>`).join("");
+ el.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editRecipe(b.dataset.edit)));
+ el.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteRecipe(b.dataset.delete)));
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function resetForm(){$("recipeForm").reset();$("editId").value="";$("recipeTime").value=15;$("saveRecipe").textContent="레시피 저장하기";$("cancelEdit").hidden=true}
+$("recipeForm").addEventListener("submit",e=>{
+ e.preventDefault();const items=getSaved();const id=$("editId").value||String(Date.now());
+ const item={id,name:$("recipeName").value.trim(),ingredients:$("recipeIngredients").value.trim(),steps:$("recipeSteps").value.trim(),time:Number($("recipeTime").value)||15,level:$("recipeLevel").value};
+ if(!item.name||!item.ingredients||!item.steps){toast("필수 항목을 모두 입력해 주세요.");return}
+ const index=items.findIndex(x=>x.id===id);if(index>=0)items[index]=item;else items.unshift(item);
+ try{setSaved(items);renderSaved();resetForm();toast(index>=0?"레시피를 수정했어요.":"레시피를 저장했어요.")}catch(err){toast("저장 공간이 부족하거나 브라우저 저장이 제한되어 있어요.")}
+});
+function editRecipe(id){const r=getSaved().find(x=>x.id===id);if(!r)return;$("editId").value=r.id;$("recipeName").value=r.name;$("recipeIngredients").value=r.ingredients;$("recipeSteps").value=r.steps;$("recipeTime").value=r.time;$("recipeLevel").value=r.level;$("saveRecipe").textContent="수정 내용 저장하기";$("cancelEdit").hidden=false;$("myrecipes").scrollIntoView({behavior:"smooth"})}
+function deleteRecipe(id){if(!confirm("이 레시피를 삭제할까요?"))return;setSaved(getSaved().filter(x=>x.id!==id));renderSaved();if($("editId").value===id)resetForm();toast("레시피를 삭제했어요.")}
+$("cancelEdit").addEventListener("click",resetForm);
+$("findRecipes").addEventListener("click",()=>{renderRecommendations();$("recommendations").scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("clearIngredients").addEventListener("click",()=>{selected.clear();renderIngredients();$("recommendations").innerHTML="";});
+$("addIngredient").addEventListener("click",addIngredients);
+$("newIngredient").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addIngredients();}});
+$("showSubstitute").addEventListener("click",showSubstitute);
+renderIngredients();renderMissing();renderSaved();
+</script>
+</body>
+</html>

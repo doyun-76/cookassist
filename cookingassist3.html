@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1A1A1A">
+<title>요리 도우미 | 레시피 100개 버전</title>
+<style>
+:root{
+  --bg:#1A1A1A;--surface:#2C2C2C;--surface-2:#242424;--text:#FFFFFF;
+  --muted:#A0A0A0;--border:#4C4C4C;--accent:#F5F5F5;--good:#B8D7C2;
+  --warn:#E9D2A4;--bad:#E4B2AE;--gutter:24px;--page:5vw;
+  --line:1.6;--tracking:-.02em;--motion:300ms cubic-bezier(.4,0,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;line-height:var(--line);letter-spacing:var(--tracking)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.wrap{width:min(1120px,calc(100% - 2 * var(--page)));margin:0 auto}
+header{position:sticky;top:0;z-index:10;background:rgba(26,26,26,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.nav{min-height:66px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{font-size:19px;font-weight:800;text-decoration:none;white-space:nowrap}
+.navlinks{display:flex;gap:6px;flex-wrap:wrap}
+.navlinks a{padding:8px 10px;border-radius:2px;color:var(--muted);font-size:13px;text-decoration:none;transition:background var(--motion),color var(--motion)}
+.navlinks a:hover{background:var(--surface);color:var(--text)}
+.hero{margin:28px 0 22px;padding:clamp(26px,5vw,48px);border:1px solid var(--border);background:var(--surface);border-radius:3px}
+.eyebrow{font-size:12px;color:var(--muted);font-weight:750;letter-spacing:.08em}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.2;letter-spacing:-.045em;margin:12px 0}
+.hero p{max-width:720px;color:var(--muted);margin:0;font-size:15px}
+main{padding-bottom:42px}
+.section{background:var(--surface);border:1px solid var(--border);padding:clamp(18px,3vw,28px);margin:18px 0;border-radius:3px}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+h2{font-size:21px;letter-spacing:-.035em;margin:0 0 5px}
+h3{margin:0;font-size:16px}
+.sub{font-size:13px;color:var(--muted);margin:0}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0;min-width:0}
+.field label{font-size:13px;font-weight:750}
+.field input,.field textarea,.field select{width:100%;min-width:0;color:var(--text);background:#202020;border:1px solid var(--border);border-radius:2px;padding:11px 12px;outline:none}
+.field input::placeholder,.field textarea::placeholder{color:#777}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#DDD;box-shadow:0 0 0 2px #FFFFFF18}
+.field textarea{min-height:100px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.btn{border:1px solid var(--accent);border-radius:2px;background:var(--accent);color:#1A1A1A;font-weight:800;padding:10px 16px;transition:opacity var(--motion),background var(--motion)}
+.btn:hover{opacity:.84}
+.btn.secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn.danger{background:#3A3030;color:#F4D7D4;border-color:#665050}
+.btn.small{padding:7px 10px;font-size:12px}
+.ingredient-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.ingredient-group{border:1px solid var(--border);padding:14px;min-width:0}
+.group-title{font-size:13px;font-weight:800;margin:0 0 10px}
+.ingredient-entry{display:flex;align-items:center;gap:7px;margin:9px 0}.ingredient-entry-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.ingredient-meta{font-size:10px;line-height:1.35;color:var(--muted);padding-left:2px}.ingredient-match-notes{border-left:2px solid var(--border);padding:7px 10px;display:grid;gap:5px}.ingredient-match-notes strong{font-size:11px;color:var(--text)}.ingredient-match-notes p{font-size:11px;color:var(--muted);margin:0}
+.chip{border:1px solid var(--border);background:transparent;color:var(--text);padding:7px 10px;border-radius:2px;font-size:13px}
+.chip.selected{background:var(--accent);border-color:var(--accent);color:#1A1A1A;font-weight:800}
+.ingredient-toggle{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
+.ingredient-delete{border:1px solid var(--border);background:transparent;color:var(--muted);padding:6px 8px;border-radius:2px;font-size:12px}
+.selected-box,.empty,.notice,.info-box{padding:13px 15px;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-size:13px;margin:14px 0}
+.notice{border-left:3px solid #AFAFAF}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.recipe-card,.saved-item,.replacement-card{background:var(--surface-2);border:1px solid var(--border);padding:15px;min-width:0}
+.recipe-card{display:flex;flex-direction:column;gap:9px}
+.recipe-card h3{font-size:16px}
+.recipe-card p{font-size:13px;color:var(--muted);margin:0}
+.meta{font-size:12px;color:var(--muted)}
+.tag,.status{display:inline-flex;align-items:center;border:1px solid var(--border);padding:3px 8px;font-size:11px;color:var(--muted);border-radius:2px}
+.tag.positive,.status.positive{color:var(--good);border-color:#587362}
+.tag.caution,.status.caution{color:var(--warn);border-color:#766548}
+.tag.blocked,.status.blocked{color:var(--bad);border-color:#795650}
+.pill-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.inventory-summary{border:1px solid var(--border);padding:13px;margin:14px 0;background:#202020}
+.inventory-summary strong{font-size:13px}
+.inventory-summary .sub{margin-top:4px}
+.replacement-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.replacement-card{display:flex;flex-direction:column;gap:10px}
+.replacement-title{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.replacement-card p{font-size:13px;color:var(--muted);margin:0}
+.replacement-card .detail{border-top:1px solid var(--border);padding-top:9px;display:grid;gap:7px}
+.detail-row{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:12px}
+.detail-row strong{font-weight:700;color:var(--text)}
+.replacement-card .combo{font-size:14px;font-weight:800;color:var(--text)}
+.status-line{font-size:11px;color:var(--muted)}
+.my-recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.saved-item{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.saved-item p{font-size:12px;color:var(--muted);margin:3px 0 0}.saved-main{flex:1;min-width:0}.saved-title{border:0;background:transparent;color:var(--text);padding:0;text-align:left;font-weight:800;font-size:16px}.saved-detail{grid-column:1/-1;border-top:1px solid var(--border);padding-top:12px;margin-top:4px}.saved-detail p,.saved-detail li{font-size:13px;color:var(--muted);white-space:pre-wrap}.saved-item{flex-wrap:wrap}.vote-row{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px}.vote-btn{border:1px solid var(--border);background:transparent;color:var(--text);padding:7px 10px;font-size:12px}.vote-btn.voted{border-color:var(--good);color:var(--good);background:#253129}.vote-count{font-size:12px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.step{border:1px solid var(--border);padding:14px;background:var(--surface-2)}
+.step b{display:block;font-size:12px;margin-bottom:5px}
+.step span{font-size:12px;color:var(--muted)}
+footer{text-align:center;padding:26px 16px 36px;color:var(--muted);font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#F5F5F5;color:#1A1A1A;padding:10px 16px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;border-radius:2px;max-width:calc(100% - 30px);text-align:center}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:760px){.wrap{width:calc(100% - 28px)}.nav{align-items:flex-start;flex-direction:column;padding:12px 0;gap:6px}.navlinks{width:100%;overflow-x:auto;flex-wrap:nowrap}.navlinks a{white-space:nowrap}.ingredient-groups{grid-template-columns:1fr}.results,.replacement-results,.my-recipes{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}.section-head{flex-direction:column}}
+@media(max-width:460px){.field-row{grid-template-columns:1fr;gap:0}.steps{grid-template-columns:1fr 1fr}.saved-item{align-items:flex-start;flex-direction:column}.saved-item .actions{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">요리 도우미</a>
+    <nav class="navlinks" aria-label="주요 메뉴">
+      <a href="#ingredients">재료 선택</a>
+      <a href="#substitute">없는 재료 대체하기</a>
+      <a href="#myrecipes">나만의 레시피</a>
+      <a href="#guide">이용 안내</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap" id="top">
+  <section class="hero">
+    <div class="eyebrow">HOME COOKING HELPER</div>
+    <h1>집에 있는 재료로<br>오늘 한 끼를 해결해요.</h1>
+    <p>보유한 재료로 만들 수 있는 요리를 찾고, 특정 요리에만 필요한 소스와 조미료는 집에 있는 재료 조합으로 보완해 보세요.</p>
+  </section>
+  <main>
+    <section class="section" id="ingredients">
+      <div class="section-head"><div><h2>① 재료 선택</h2><p class="sub">냉장고·냉동실·실온에 보관 중인 재료와 양념을 직접 등록하세요.</p></div></div>
+      <div class="field-row">
+        <div class="field"><label for="newIngredient">재료 이름</label><input id="newIngredient" maxlength="50" placeholder="예: 양파, 쌀, 간장, 다시다"></div>
+        <div class="field"><label for="ingredientStorage">보관 장소</label><select id="ingredientStorage"><option value="냉장">냉장</option><option value="냉동">냉동</option><option value="실온">실온·찬장</option></select></div>
+      </div>
+      <div class="actions"><button class="btn" type="button" id="addIngredient">재료 저장하기</button></div>
+      <div class="notice">여러 재료는 쉼표로 구분해 한 번에 등록할 수 있어요. 재료 이름이 달라도 같은 기본 재료의 별칭·손질 형태라면 자동으로 연결하고, 조리 상태나 가공 방식이 다르면 구분해요. 예: 다진마늘과 간마늘은 같은 형태로 인식하지만, 생쌀과 밥은 조리 상태가 달라 별도 판단해요.</div>
+      <div id="ingredientGroups" class="ingredient-groups"></div>
+      <p class="sub" style="margin-top:12px">저장한 재료는 현재 브라우저와 기기에 보관됩니다. 다른 기기와 자동으로 공유되지는 않습니다.</p>
+      <div class="selected-box" id="selectedIngredients">요리 추천에 사용할 재료를 선택해 주세요.</div>
+      <div class="actions"><button class="btn" id="findRecipes" type="button">이 재료로 요리 찾기</button><button class="btn secondary" id="clearIngredients" type="button">선택 초기화</button></div>
+      <p class="sub" id="recipeCountNote" style="margin-top:14px">기본 제공 레시피 100개를 보유 재료에 맞춰 추천해요.</p><div id="recommendations" class="results"></div>
+    </section>
+
+    <section class="section" id="substitute">
+      <div class="section-head">
+        <div><h2>② 없는 재료 대체하기</h2><p class="sub">새 재료를 사기 전에, 내가 가진 양념과 조미료로 부족한 맛을 보완할 수 있는지 찾아보세요.</p></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="dishCategory">만들고 있는 요리 유형</label><select id="dishCategory">
+          <option value="stirFry">볶음·덮밥·볶음면</option><option value="soup">국물·찌개</option><option value="braise">조림·양념</option><option value="pasta">파스타·가열 소스</option><option value="baking">베이킹·디저트</option><option value="salad">샐러드·드레싱</option><option value="grill">구이·스테이크</option><option value="dip">찍어 먹는 소스</option>
+        </select></div>
+        <div class="field"><label for="missingIngredient">없는 재료</label><select id="missingIngredient"></select></div>
+      </div>
+      <div class="field" id="purposeField" hidden><label for="usagePurpose">이 재료를 사용하는 목적</label><select id="usagePurpose"></select><p class="sub" id="purposeHint"></p></div>
+      <div class="inventory-summary" id="subInventorySummary" aria-live="polite"></div>
+      <div class="actions"><button class="btn" type="button" id="findSubstitutes">내 보유 재료로 대체 방법 찾기</button><a class="btn secondary" href="#ingredients" style="text-decoration:none">보유 재료 등록하기</a></div>
+      <div id="substituteResults" aria-live="polite"><div class="empty">요리 유형과 없는 재료를 선택한 뒤 대체 방법을 찾아보세요.</div></div>
+      <div class="notice">이 버전은 검증 전 후보 조합을 보유 재료와 대조하는 1차 기능입니다. 실제 사용량은 재료 제품의 염도·당도와 요리법에 따라 달라질 수 있어, 검증되지 않은 비율을 자동 계산하지 않습니다.</div>
+    </section>
+
+    <section class="section" id="myrecipes">
+      <div class="section-head"><div><h2>③ 나만의 레시피</h2><p class="sub">직접 레시피를 등록하거나 저장한 레시피를 수정할 수 있어요.</p></div></div>
+      <form id="recipeForm">
+        <input type="hidden" id="editId">
+        <div class="field"><label for="recipeName">요리 이름</label><input id="recipeName" required maxlength="60" placeholder="예: 참치마요 덮밥"></div>
+        <div class="field"><label for="recipeIngredients">재료와 분량</label><textarea id="recipeIngredients" required placeholder="예: 밥 1공기, 참치 1캔, 마요네즈 1큰술"></textarea></div>
+        <div class="field"><label for="recipeSteps">조리 순서</label><textarea id="recipeSteps" required placeholder="1. 밥을 준비한다.&#10;2. 참치와 마요네즈를 섞는다.&#10;3. 밥 위에 올려 완성한다."></textarea></div>
+        <div class="field-row"><div class="field"><label for="recipeTime">조리 시간 (분)</label><input id="recipeTime" type="number" min="1" max="600" value="15"></div><div class="field"><label for="recipeLevel">난이도</label><select id="recipeLevel"><option>쉬움</option><option>보통</option><option>어려움</option></select></div></div>
+        <div class="actions"><button class="btn" type="submit" id="saveRecipe">레시피 저장하기</button><button class="btn secondary" type="button" id="cancelEdit" hidden>수정 취소</button></div>
+      </form>
+      <div style="height:1px;background:var(--border);margin:22px 0"></div>
+      <h3 style="margin-bottom:12px">내가 저장한 레시피</h3>
+      <div class="my-recipes" id="savedRecipes"></div>
+      <p class="sub" style="margin-top:12px">저장한 레시피는 현재 브라우저에 보관됩니다.</p>
+    </section>
+
+    <section class="section" id="guide">
+      <div class="section-head"><div><h2>처음 사용하는 분들을 위한 안내</h2><p class="sub">세 단계로 요리 준비를 시작해 보세요.</p></div></div>
+      <div class="steps"><div class="step"><b>STEP 01</b><span>집에 있는 재료와 조미료를 등록해요.</span></div><div class="step"><b>STEP 02</b><span>보유 재료로 만들 수 있는 요리를 찾아요.</span></div><div class="step"><b>STEP 03</b><span>부족한 특수 재료는 내 양념 조합으로 보완해요.</span></div><div class="step"><b>STEP 04</b><span>나만의 레시피를 저장해요.</span></div></div>
+    </section>
+  </main>
+</div>
+<footer>요리 도우미 · 집에 있는 재료를 활용하는 간단한 집밥 안내<br>대체 조합은 요리별 검증이 필요하며, 알레르기와 식품 안전 정보를 반드시 확인하세요.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const INVENTORY_KEY = "cookingHelperIngredients";
+const RECIPE_KEY = "cookingHelperRecipes";
+let selectedIngredients = new Set();
+
+const sampleRecipes = [
+  {name:"김치볶음밥",category:"한식·볶음밥",time:15,level:"쉬움",servings:"1~2인분",ingredients:["밥","김치"],optional:["계란","대파"],seasonings:["식용유","간장","참기름"],ingredientLines:["밥 1~2공기","김치 1컵"],optionalLines:["계란 1개","대파 약간"],seasoningLines:["식용유 1큰술","간장 1작은술","참기름 약간"],steps:["김치와 대파를 잘게 썰어요.","팬에 식용유를 두르고 김치를 충분히 볶아요.","밥을 넣고 덩어리를 풀어가며 볶아요.","간장으로 간을 맞추고 참기름을 둘러 마무리해요. 계란 프라이를 곁들여도 좋아요."]},
+  {name:"계란볶음밥",category:"한식·볶음밥",time:10,level:"쉬움",servings:"1인분",ingredients:["밥","계란"],optional:["대파","당근"],seasonings:["식용유","소금","후추"],ingredientLines:["밥 1공기","계란 2개"],optionalLines:["대파 1/4대","당근 약간"],seasoningLines:["식용유 1큰술","소금·후추 약간"],steps:["대파와 당근을 잘게 썰어요.","팬에 기름을 두르고 계란을 풀어 빠르게 볶아요.","밥과 채소를 넣고 밥알이 풀어지도록 볶아요.","소금과 후추로 간을 맞춰요."]},
+  {name:"두부김치",category:"한식·반찬",time:15,level:"쉬움",servings:"1~2인분",ingredients:["두부","김치"],optional:["돼지고기","대파","양파"],seasonings:["식용유","설탕","참기름"],ingredientLines:["두부 1모","김치 1컵"],optionalLines:["돼지고기 100g","대파·양파 약간"],seasoningLines:["식용유 1큰술","설탕 1/2작은술","참기름 약간"],steps:["두부를 먹기 좋은 크기로 썰어 따뜻하게 데워요.","팬에 기름을 두르고 김치를 볶아요.","김치가 시면 설탕을 조금 넣고, 선택한 돼지고기가 있다면 함께 충분히 익혀요.","접시에 두부와 볶은 김치를 담고 참기름을 둘러요."]},
+  {name:"참치마요 덮밥",category:"덮밥·간편식",time:8,level:"쉬움",servings:"1인분",ingredients:["밥","참치","마요네즈"],optional:["김가루","양파","계란"],seasonings:["간장","후추"],ingredientLines:["밥 1공기","참치 1/2~1캔","마요네즈 1~2큰술"],optionalLines:["김가루·양파·계란 약간"],seasoningLines:["간장 1작은술","후추 약간"],steps:["참치의 기름이나 국물을 취향에 맞게 빼요.","참치에 마요네즈와 후추를 섞어요.","밥 위에 참치마요를 올려요.","간장과 김가루를 더하고, 원하면 양파나 계란을 곁들여요."]},
+  {name:"감자채볶음",category:"한식·반찬",time:15,level:"쉬움",servings:"1~2인분",ingredients:["감자"],optional:["양파","당근"],seasonings:["식용유","소금","후추"],ingredientLines:["감자 2개"],optionalLines:["양파 1/4개","당근 약간"],seasoningLines:["식용유 1큰술","소금·후추 약간"],steps:["감자를 얇게 채 썰고 전분기가 많으면 물에 헹군 뒤 물기를 빼요.","팬에 기름을 두르고 감자를 중불에서 볶아요.","선택한 양파와 당근을 넣고 감자가 익을 때까지 볶아요.","소금과 후추로 간을 맞춰요."]},
+  {name:"햄계란덮밥",category:"덮밥·간편식",time:12,level:"쉬움",servings:"1인분",ingredients:["밥","햄","계란"],optional:["양파","대파"],seasonings:["식용유","간장","후추"],ingredientLines:["밥 1공기","햄 2~3장","계란 1~2개"],optionalLines:["양파·대파 약간"],seasoningLines:["식용유 1작은술","간장 1작은술","후추 약간"],steps:["햄과 선택한 채소를 먹기 좋게 썰어요.","팬에 햄과 채소를 볶아요.","계란을 풀어 부드럽게 익혀요.","밥 위에 볶은 재료와 계란을 올리고 간장으로 간을 맞춰요."]},
+  {name:"마늘 버터 파스타",category:"파스타",time:20,level:"보통",servings:"1인분",ingredients:["파스타면","마늘","버터"],optional:["베이컨","파마산 치즈","대파"],seasonings:["소금","후추","올리브유"],ingredientLines:["파스타면 100g","마늘 3~4쪽","버터 15g"],optionalLines:["베이컨 2줄 또는 파마산 치즈 약간"],seasoningLines:["소금·후추 약간","올리브유 약간"],steps:["끓는 물에 소금을 넣고 파스타면을 포장지 안내 시간보다 1분 짧게 삶아요.","팬에 버터와 마늘을 넣고 약불에서 향을 내요.","선택한 베이컨을 넣는다면 충분히 익혀요.","면과 면수 2~3큰술을 넣고 섞은 뒤 후추와 치즈로 마무리해요."]},
+  {name:"된장찌개",category:"장류·찌개",time:25,level:"쉬움",servings:"1~2인분",ingredients:["된장","두부","애호박"],optional:["양파","감자","버섯","대파"],seasonings:["다진마늘","고춧가루","멸치육수"],ingredientLines:["된장 1.5~2큰술","두부 1/3모","애호박 1/4개"],optionalLines:["양파 1/4개","감자 1/2개","버섯·대파 약간"],seasoningLines:["다진마늘 1/2큰술","고춧가루 약간","물 또는 멸치육수 450~500ml"],steps:["두부와 애호박, 선택한 채소를 한입 크기로 썰어요.","냄비에 물이나 멸치육수를 붓고 된장을 풀어요.","감자를 넣는다면 먼저 넣어 익히고 애호박과 양파를 넣어요.","두부와 다진마늘을 넣고 재료가 익을 때까지 끓여요.","마지막에 대파와 고춧가루를 더하고 간을 확인해요."]},
+  {name:"간단 된장국",category:"장류·국",time:15,level:"쉬움",servings:"1~2인분",ingredients:["된장","두부","대파"],optional:["배추","애호박","버섯"],seasonings:["다진마늘","멸치육수"],ingredientLines:["된장 1큰술","두부 1/3모","대파 1/4대"],optionalLines:["배추·애호박·버섯 중 있는 재료 약간"],seasoningLines:["다진마늘 1/2작은술","물 또는 멸치육수 500ml"],steps:["두부와 대파를 썰고 선택한 채소를 준비해요.","냄비에 물이나 육수를 끓이고 된장을 풀어요.","배추처럼 익는 데 시간이 필요한 채소를 먼저 넣어요.","두부와 다진마늘을 넣고 3~5분 끓여요.","대파를 넣고 한소끔 끓여 마무리해요."]},
+  {name:"강된장 비빔밥",category:"장류·한그릇",time:20,level:"보통",servings:"1~2인분",ingredients:["된장","애호박","양파","밥"],optional:["두부","버섯","대파"],seasonings:["다진마늘","고춧가루","참기름"],ingredientLines:["된장 1.5큰술","애호박 1/4개","양파 1/4개","밥 1공기"],optionalLines:["두부 1/4모 또는 버섯 약간"],seasoningLines:["다진마늘 1/2큰술","고춧가루 약간","물 100~150ml","참기름 약간"],steps:["애호박과 양파, 선택한 두부나 버섯을 잘게 썰어요.","팬이나 작은 냄비에 채소를 볶다가 된장과 다진마늘을 넣어요.","물을 조금씩 넣어 되직한 농도로 끓여요.","고춧가루를 넣고 재료가 부드러워질 때까지 졸여요.","밥 위에 강된장을 얹고 참기름을 둘러 비벼 먹어요."]},
+  {name:"쌈장 삼겹살 덮밥",category:"장류·덮밥",time:18,level:"쉬움",servings:"1인분",ingredients:["밥","삼겹살","쌈장"],optional:["양파","대파","상추"],seasonings:["다진마늘","참기름","후추"],ingredientLines:["밥 1공기","삼겹살 120~150g","쌈장 1큰술"],optionalLines:["양파 1/4개","대파·상추 약간"],seasoningLines:["다진마늘 1/2작은술","참기름·후추 약간"],steps:["삼겹살을 한입 크기로 자르고 양파와 대파를 썰어요.","달군 팬에서 삼겹살을 충분히 익히고 기름을 적당히 덜어내요.","양파와 다진마늘을 넣어 볶아요.","불을 약하게 줄이고 쌈장을 넣어 고기에 고루 묻혀요.","밥 위에 올리고 대파와 상추를 곁들여요."]},
+  {name:"쌈장 두부볶음",category:"장류·반찬",time:15,level:"쉬움",servings:"1~2인분",ingredients:["두부","쌈장","양파"],optional:["대파","당근","버섯"],seasonings:["다진마늘","식용유","참기름"],ingredientLines:["두부 1/2모","쌈장 1큰술","양파 1/4개"],optionalLines:["대파·당근·버섯 약간"],seasoningLines:["다진마늘 1/2작은술","식용유 1큰술","물 2큰술","참기름 약간"],steps:["두부는 물기를 빼고 먹기 좋게 썰어요.","팬에 기름을 두르고 두부를 앞뒤로 노릇하게 구워요.","양파와 선택한 채소를 넣어 볶아요.","쌈장과 물, 다진마늘을 풀어 넣고 두부에 양념이 묻도록 졸여요.","불을 끄고 참기름을 둘러요."]},
+  {name:"제육볶음",category:"고기·볶음",time:25,level:"보통",servings:"1~2인분",ingredients:["돼지고기","고추장","양파"],optional:["대파","당근","양배추"],seasonings:["간장","설탕","다진마늘","고춧가루","참기름"],ingredientLines:["돼지고기 앞다리살 또는 목살 250g","고추장 1.5큰술","양파 1/2개"],optionalLines:["대파·당근·양배추 약간"],seasoningLines:["간장 1큰술","설탕 1큰술","다진마늘 1큰술","고춧가루 1/2큰술","참기름 약간"],steps:["돼지고기를 먹기 좋은 크기로 썰어요.","고추장, 간장, 설탕, 다진마늘, 고춧가루를 섞어 양념을 만들어요.","고기에 양념을 버무려 10분 정도 두어요.","팬을 달구고 고기와 양파를 볶아 속까지 충분히 익혀요.","선택한 채소를 넣어 마저 볶고 참기름으로 마무리해요."]},
+  {name:"고추장찌개",category:"장류·찌개",time:25,level:"보통",servings:"1~2인분",ingredients:["고추장","두부","감자"],optional:["애호박","양파","돼지고기","대파"],seasonings:["다진마늘","고춧가루","국간장"],ingredientLines:["고추장 1큰술","두부 1/3모","감자 1개"],optionalLines:["애호박·양파·돼지고기 중 있는 재료 약간"],seasoningLines:["다진마늘 1/2큰술","고춧가루 약간","물 또는 육수 500ml","국간장 약간"],steps:["감자와 두부, 선택한 채소를 썰어요.","냄비에 물이나 육수를 붓고 고추장을 풀어요.","감자를 먼저 넣고 중불에서 익혀요.","애호박과 양파, 선택한 돼지고기를 넣고 고기가 있다면 완전히 익혀요.","두부와 다진마늘을 넣고 끓인 뒤 국간장으로 간을 맞춰요."]},
+  {name:"고추장 떡볶이",category:"분식·매콤한 요리",time:20,level:"쉬움",servings:"1~2인분",ingredients:["떡볶이떡","고추장"],optional:["어묵","양배추","대파","삶은달걀"],seasonings:["고춧가루","설탕","간장"],ingredientLines:["떡볶이떡 250g","고추장 1.5큰술"],optionalLines:["어묵 1장","양배추·대파 약간","삶은달걀 1개"],seasoningLines:["고춧가루 1/2큰술","설탕 1큰술","간장 1작은술","물 350ml"],steps:["떡이 딱딱하면 미지근한 물에 잠시 불려요.","팬이나 냄비에 물과 고추장, 고춧가루, 설탕, 간장을 풀어요.","양념물이 끓으면 떡과 어묵을 넣어요.","떡이 말랑해지고 양념이 걸쭉해질 때까지 저어가며 끓여요.","선택한 양배추와 대파를 넣어 마무리해요."]},
+  {name:"고추장 비빔국수",category:"면·비빔",time:15,level:"쉬움",servings:"1인분",ingredients:["소면","고추장"],optional:["오이","삶은달걀","상추"],seasonings:["식초","설탕","참기름","깨"],ingredientLines:["소면 100g","고추장 1큰술"],optionalLines:["오이 1/4개","삶은달걀 1개 또는 상추 약간"],seasoningLines:["식초 1큰술","설탕 1큰술","참기름 1작은술","깨 약간"],steps:["고추장, 식초, 설탕을 섞어 양념장을 만들어요.","소면을 끓는 물에 삶고 찬물에 여러 번 헹군 뒤 물기를 빼요.","면에 양념장을 넣고 골고루 비벼요.","참기름과 깨를 넣고 오이와 삶은달걀을 곁들여요."]},
+  {name:"초장 비빔국수",category:"면·비빔",time:12,level:"쉬움",servings:"1인분",ingredients:["소면","초장"],optional:["오이","상추","삶은달걀"],seasonings:["참기름","깨"],ingredientLines:["소면 100g","초장 1.5~2큰술"],optionalLines:["오이·상추 약간","삶은달걀 1개"],seasoningLines:["참기름 1작은술","깨 약간"],steps:["소면을 끓는 물에 삶아 찬물에 헹구고 물기를 빼요.","면에 초장을 넣어 먼저 비벼요.","간을 보고 초장 양을 조절해요.","참기름과 깨를 넣고 오이·상추·삶은달걀을 곁들여요."]},
+  {name:"오징어 초무침",category:"무침·새콤매콤",time:25,level:"보통",servings:"1~2인분",ingredients:["오징어","초장"],optional:["오이","양파","당근","미나리"],seasonings:["고춧가루","다진마늘","참기름","깨"],ingredientLines:["손질 오징어 1마리","초장 2큰술"],optionalLines:["오이·양파·당근·미나리 중 있는 채소 약간"],seasoningLines:["고춧가루 1/2큰술","다진마늘 1/2작은술","참기름·깨 약간"],steps:["손질 오징어를 끓는 물에 짧게 데친 뒤 완전히 익었는지 확인하고 식혀요.","오징어를 먹기 좋은 크기로 썰어요.","선택한 채소를 얇게 썰어요.","초장, 고춧가루, 다진마늘을 섞어 오징어와 채소에 버무려요.","참기름과 깨를 넣어 마무리해요."]},
+  {name:"골뱅이무침",category:"무침·안주",time:15,level:"쉬움",servings:"1~2인분",ingredients:["골뱅이","초장","소면"],optional:["오이","양파","대파","양배추"],seasonings:["고춧가루","참기름","깨"],ingredientLines:["골뱅이 통조림 1캔","초장 2큰술","소면 80~100g"],optionalLines:["오이·양파·대파·양배추 약간"],seasoningLines:["고춧가루 1/2큰술","참기름·깨 약간"],steps:["골뱅이의 국물을 따라내고 큰 것은 먹기 좋게 잘라요.","소면을 삶아 찬물에 헹군 뒤 물기를 빼요.","선택한 채소를 채 썰어요.","골뱅이와 채소에 초장과 고춧가루를 넣어 버무려요.","참기름과 깨를 더하고 소면을 곁들여요."]},
+  {name:"불닭소스 볶음면",category:"시판 소스·면",time:12,level:"쉬움",servings:"1인분",ingredients:["라면","불닭소스"],optional:["계란","모짜렐라치즈","대파"],seasonings:["식용유","마요네즈"],ingredientLines:["라면사리 또는 면 1개","불닭소스 1~2큰술"],optionalLines:["계란 1개","모짜렐라치즈 30g","대파 약간"],seasoningLines:["식용유 약간","마요네즈 1작은술(선택)"],steps:["면을 포장지 안내 시간보다 조금 짧게 삶고 면수 2큰술을 남겨요.","팬에 불닭소스와 면수, 식용유를 넣고 약불로 섞어요.","삶은 면을 넣고 양념이 고루 묻도록 볶아요.","선택한 치즈를 넣는다면 녹이고, 계란이나 대파를 곁들여요.","소스가 제품마다 매우 다르므로 처음에는 적은 양부터 넣어요."]},
+  {name:"라면스프 볶음밥",category:"시판 조미료·볶음밥",time:10,level:"쉬움",servings:"1인분",ingredients:["밥","라면스프","계란"],optional:["대파","햄","김가루"],seasonings:["식용유","참기름"],ingredientLines:["밥 1공기","라면스프 1/3~1/2봉(제품에 따라 조절)","계란 1개"],optionalLines:["대파·햄·김가루 약간"],seasoningLines:["식용유 1큰술","참기름 약간"],steps:["대파와 햄을 사용한다면 잘게 썰어요.","팬에 기름을 두르고 대파와 햄을 먼저 볶아요.","계란을 넣어 반쯤 익힌 뒤 밥을 넣고 볶아요.","라면스프를 소량씩 넣어 섞고 짜지 않은지 확인해요.","불을 끄고 참기름이나 김가루를 곁들여요."]},
+  {name:"팔도비빔장 비빔밥",category:"시판 소스·한그릇",time:10,level:"쉬움",servings:"1인분",ingredients:["밥","팔도비빔장"],optional:["오이","당근","계란","상추"],seasonings:["참기름","깨"],ingredientLines:["밥 1공기","팔도비빔장 1~2큰술"],optionalLines:["오이·당근·상추 약간","계란 1개"],seasoningLines:["참기름 1작은술","깨 약간"],steps:["오이와 당근, 상추 등 집에 있는 채소를 준비해요.","밥 위에 채소를 올려요.","팔도비빔장을 조금씩 넣어 비벼요.","간과 매운맛을 확인하고 참기름과 깨를 더해요. 계란을 곁들여도 좋아요."]},
+  {name:"굴소스 계란볶음밥",category:"시판 소스·볶음밥",time:12,level:"쉬움",servings:"1인분",ingredients:["밥","계란","굴소스"],optional:["대파","당근","햄"],seasonings:["식용유","후추"],ingredientLines:["밥 1공기","계란 1~2개","굴소스 1작은술"],optionalLines:["대파·당근·햄 약간"],seasoningLines:["식용유 1큰술","후추 약간"],steps:["대파와 당근, 햄을 사용한다면 잘게 썰어요.","팬에 기름을 두르고 계란을 먼저 볶아요.","밥과 선택한 채소를 넣고 고슬고슬하게 볶아요.","굴소스를 가장자리에 둘러 섞고 간을 확인해요.","굴소스 자체에 짠맛이 있으므로 소금은 맛을 본 뒤 필요할 때만 넣어요."]},
+  {name:"간장계란밥",category:"덮밥·간편식",time:5,level:"쉬움",servings:"1인분",ingredients:["밥","계란","간장"],optional:["김가루","대파"],seasonings:["참기름","깨"],ingredientLines:["밥 1공기","계란 1개","간장 1~2작은술"],optionalLines:["김가루·대파 약간"],seasoningLines:["참기름 1작은술","깨 약간"],steps:["따뜻한 밥을 그릇에 담아요.","계란은 프라이하거나 완전히 익힌 스크램블로 준비해 밥 위에 올려요.","간장을 조금씩 넣어 간을 맞춰요.","참기름과 깨, 김가루를 곁들여요."]},
+  {name:"카레라이스",category:"카레·한그릇",time:30,level:"쉬움",servings:"2인분",ingredients:["밥","카레가루","감자","당근","양파"],optional:["돼지고기","닭고기","버섯"],seasonings:["식용유","소금"],ingredientLines:["밥 2공기","카레가루 제품 안내량","감자 1개","당근 1/3개","양파 1/2개"],optionalLines:["돼지고기 또는 닭고기 100g","버섯 약간"],seasoningLines:["식용유 1큰술","물 제품 안내량"],steps:["감자와 당근, 양파를 비슷한 크기로 깍둑썰기해요.","냄비에 기름을 두르고 선택한 고기가 있다면 먼저 볶아요.","채소를 넣어 볶다가 물을 붓고 감자가 익을 때까지 끓여요.","불을 약하게 줄이고 카레가루를 제품 안내에 따라 풀어요.","걸쭉해질 때까지 저어 끓인 뒤 밥과 함께 담아요."]},
+  {name:"참치김치찌개",category:"한식·찌개",time:20,level:"쉬움",servings:"1~2인분",ingredients:["김치","참치"],optional:["두부","양파","대파"],seasonings:["다진마늘","고춧가루","국간장"],ingredientLines:["김치 1컵","참치 1캔"],optionalLines:["두부 1/3모","양파·대파 약간"],seasoningLines:["다진마늘 1/2큰술","고춧가루 약간","물 450ml","국간장 필요시 소량"],steps:["김치와 선택한 양파를 먹기 좋게 썰어요.","냄비에 김치를 넣고 중불에서 볶아요.","물을 붓고 끓인 뒤 다진마늘과 고춧가루를 넣어요.","참치를 넣고 5분 정도 끓여요.","두부와 대파를 넣고 한소끔 끓인 뒤 간을 확인해요."]},
+  {name:"순두부찌개",category:"한식·찌개",time:20,level:"보통",servings:"1~2인분",ingredients:["순두부","고춧가루"],optional:["계란","돼지고기","애호박","양파","대파"],seasonings:["다진마늘","국간장","참기름"],ingredientLines:["순두부 1봉","고춧가루 1큰술"],optionalLines:["계란 1개","돼지고기·애호박·양파 중 있는 재료"],seasoningLines:["다진마늘 1/2큰술","국간장 1큰술","참기름 1큰술","물 또는 육수 350ml"],steps:["냄비에 참기름을 두르고 고춧가루와 다진마늘을 약불에서 볶아요.","돼지고기를 사용한다면 넣어 충분히 익혀요.","물이나 육수를 붓고 국간장으로 밑간해요.","순두부와 선택한 채소를 넣고 끓여요.","계란을 넣는다면 마지막에 넣고 흰자가 익을 때까지 끓여요."]},
+  {name:"닭갈비",category:"고기·볶음",time:30,level:"보통",servings:"1~2인분",ingredients:["닭고기","고추장","양배추"],optional:["고구마","양파","대파","떡볶이떡"],seasonings:["간장","설탕","다진마늘","고춧가루","참기름"],ingredientLines:["닭다리살 등 닭고기 250g","고추장 1.5큰술","양배추 2줌"],optionalLines:["고구마 1/2개","양파·대파·떡볶이떡 약간"],seasoningLines:["간장 1큰술","설탕 1큰술","다진마늘 1큰술","고춧가루 1/2큰술","참기름 약간"],steps:["닭고기를 한입 크기로 썰어요.","고추장, 간장, 설탕, 다진마늘, 고춧가루를 섞어 양념해요.","팬에 양념한 닭고기와 고구마를 넣고 중불에서 볶아요.","닭고기가 충분히 익으면 양배추와 선택한 채소를 넣어요.","모든 재료가 익을 때까지 볶고 참기름을 둘러요."]},
+  {name:"토마토 파스타",category:"파스타",time:20,level:"쉬움",servings:"1인분",ingredients:["파스타면","토마토소스","마늘"],optional:["양파","베이컨","버섯","파마산 치즈"],seasonings:["올리브유","소금","후추"],ingredientLines:["파스타면 100g","토마토소스 150g","마늘 2~3쪽"],optionalLines:["양파·베이컨·버섯 중 있는 재료 약간","파마산 치즈 약간"],seasoningLines:["올리브유 1큰술","소금·후추 약간"],steps:["끓는 물에 소금을 넣고 파스타면을 삶아요.","팬에 올리브유와 마늘을 넣고 약불에서 향을 내요.","선택한 양파나 베이컨, 버섯을 넣는다면 충분히 볶아요.","토마토소스와 면수 약간을 넣고 끓여요.","삶은 면을 넣어 소스와 섞고 후추와 치즈로 마무리해요."]},
+  {name:"부대찌개",category:"한식·찌개",time:30,level:"보통",servings:"2인분",ingredients:["김치","햄","라면"],optional:["소시지","두부","양파","대파","베이크드빈"],seasonings:["고추장","라면스프","다진마늘","고춧가루"],ingredientLines:["김치 1컵","햄 100g","라면 1개"],optionalLines:["소시지·두부·양파·대파·베이크드빈 중 있는 재료"],seasoningLines:["고추장 1/2큰술","라면스프 1/3~1/2봉(제품에 따라 조절)","다진마늘 1/2큰술","고춧가루 약간","물 또는 육수 600ml"],steps:["김치와 햄, 선택한 소시지와 채소를 먹기 좋게 썰어요.","냄비에 김치와 햄, 선택한 재료를 보기 좋게 담아요.","물이나 육수를 붓고 고추장과 다진마늘을 풀어요.","끓기 시작하면 라면스프를 조금씩 넣어 간을 확인해요.","라면을 넣고 면이 익을 때까지 끓여요. 라면스프와 햄은 염도가 높으니 추가 간은 맛을 본 뒤 결정해요."]}
+];
+
+// 추가 기본 레시피 70개: 기존 30개와 합쳐 총 100개입니다.
+const additionalRecipes = [{"name":"베이컨 크림파스타","category":"파스타·크림","time":20,"level":"보통","servings":"1인분","ingredients":["파스타면","베이컨","생크림"],"optional":["양파","버섯","파마산 치즈"],"seasonings":["마늘","소금","후추","올리브유"],"ingredientLines":["파스타면 100g","베이컨 2~3줄","생크림 120ml"],"optionalLines":["양파·버섯 약간","파마산 치즈 약간"],"seasoningLines":["마늘 1쪽","소금·후추 약간","올리브유 1작은술"],"steps":["면을 소금 넣은 물에 삶고 면수 3큰술을 남겨요.","팬에 베이컨을 먼저 볶아 기름을 내고 양파와 마늘을 넣어요.","생크림과 면수를 넣어 약불로 데우고 삶은 면을 넣어요.","소스가 면에 감기면 후추와 치즈로 마무리해요."]},{"name":"베이컨 토마토파스타","category":"파스타·토마토","time":20,"level":"쉬움","servings":"1인분","ingredients":["파스타면","베이컨","토마토소스"],"optional":["양파","버섯","파마산 치즈"],"seasonings":["마늘","올리브유","소금","후추"],"ingredientLines":["파스타면 100g","베이컨 2줄","토마토소스 150g"],"optionalLines":["양파·버섯 약간","치즈 약간"],"seasoningLines":["마늘 1쪽","올리브유 1큰술","소금·후추 약간"],"steps":["면을 삶고 면수를 조금 남겨요.","팬에서 베이컨을 익힌 뒤 마늘과 양파를 볶아요.","토마토소스를 넣고 2~3분 끓인 뒤 면과 면수를 넣어요.","잘 섞어 후추와 치즈를 곁들여요."]},{"name":"베이컨 알리오올리오","category":"파스타·오일","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","베이컨","마늘"],"optional":["페페론치노","파마산 치즈"],"seasonings":["올리브유","소금","후추"],"ingredientLines":["파스타면 100g","베이컨 2줄","마늘 4쪽"],"optionalLines":["페페론치노 1~2개","치즈 약간"],"seasoningLines":["올리브유 2큰술","소금·후추 약간"],"steps":["면을 삶고 면수 1/3컵을 남겨요.","팬에 올리브유와 편마늘을 약불로 볶아 향을 내요.","베이컨과 페페론치노를 넣고 베이컨이 충분히 익도록 볶아요.","면과 면수를 넣고 빠르게 섞어 유화시키고 후추로 마무리해요."]},{"name":"베이컨 로제파스타","category":"파스타·로제","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","베이컨","토마토소스","생크림"],"optional":["양파","모짜렐라치즈"],"seasonings":["마늘","올리브유","소금","후추"],"ingredientLines":["파스타면 100g","베이컨 2줄","토마토소스 100g","생크림 70ml"],"optionalLines":["양파 1/4개","모짜렐라치즈 약간"],"seasoningLines":["마늘 1쪽","올리브유 1큰술","소금·후추 약간"],"steps":["면을 삶아 면수를 조금 남겨요.","팬에 베이컨과 양파, 마늘을 볶아요.","토마토소스와 생크림을 넣고 약불에서 섞어요.","면을 넣고 농도를 조절해 치즈와 후추로 마무리해요."]},{"name":"까르보나라풍 베이컨 파스타","category":"파스타·치즈","time":20,"level":"보통","servings":"1인분","ingredients":["파스타면","베이컨","계란","파마산 치즈"],"optional":["마늘","양파"],"seasonings":["소금","후추","올리브유"],"ingredientLines":["파스타면 100g","베이컨 2줄","계란 노른자 1개+전란 1개","파마산 치즈 25g"],"optionalLines":["마늘 1쪽"],"seasoningLines":["소금·후추 약간","올리브유 약간"],"steps":["면을 삶고 뜨거운 면수 3큰술을 남겨요.","계란과 치즈, 후추를 미리 섞어 소스를 만들어요.","팬에서 베이컨을 익힌 뒤 불을 끄고 면을 넣어요.","팬이 너무 뜨겁지 않을 때 계란치즈 혼합물과 면수를 넣고 빠르게 섞어요. 계란이 덩어리로 익지 않도록 불을 끈 상태에서 작업해요."]},{"name":"새우 오일 파스타","category":"파스타·해산물","time":20,"level":"보통","servings":"1인분","ingredients":["파스타면","새우","마늘"],"optional":["페페론치노","브로콜리"],"seasonings":["올리브유","소금","후추"],"ingredientLines":["파스타면 100g","새우 6~8마리","마늘 4쪽"],"optionalLines":["페페론치노 1~2개","브로콜리 약간"],"seasoningLines":["올리브유 2큰술","소금·후추 약간"],"steps":["면을 삶고 면수를 남겨요.","팬에 올리브유와 마늘을 볶아 향을 내요.","새우를 넣어 속까지 불투명하게 익히고 선택 채소를 더해요.","면과 면수를 넣고 섞어 후추로 마무리해요."]},{"name":"새우 토마토파스타","category":"파스타·해산물","time":22,"level":"쉬움","servings":"1인분","ingredients":["파스타면","새우","토마토소스"],"optional":["마늘","양파","파마산 치즈"],"seasonings":["올리브유","소금","후추"],"ingredientLines":["파스타면 100g","새우 6~8마리","토마토소스 150g"],"optionalLines":["마늘·양파 약간","치즈 약간"],"seasoningLines":["올리브유 1큰술","소금·후추 약간"],"steps":["면을 삶아 둬요.","팬에 올리브유를 두르고 마늘과 양파를 볶아요.","새우를 넣어 거의 익힌 뒤 토마토소스를 넣고 끓여요.","면을 넣어 소스와 섞고 새우가 완전히 익었는지 확인해요."]},{"name":"새우 크림파스타","category":"파스타·크림","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","새우","생크림"],"optional":["마늘","양파","버섯"],"seasonings":["버터","소금","후추"],"ingredientLines":["파스타면 100g","새우 6~8마리","생크림 120ml"],"optionalLines":["마늘·양파·버섯 약간"],"seasoningLines":["버터 10g","소금·후추 약간"],"steps":["면을 삶고 면수를 조금 남겨요.","팬에 버터를 녹여 마늘과 양파를 볶아요.","새우를 넣어 익힌 뒤 생크림과 면수를 넣고 약불로 데워요.","면을 넣고 농도를 맞춘 뒤 후추로 마무리해요."]},{"name":"버섯 크림파스타","category":"파스타·크림","time":20,"level":"쉬움","servings":"1인분","ingredients":["파스타면","버섯","생크림"],"optional":["양파","마늘","파마산 치즈"],"seasonings":["버터","소금","후추"],"ingredientLines":["파스타면 100g","버섯 1줌","생크림 120ml"],"optionalLines":["양파·마늘 약간","치즈 약간"],"seasoningLines":["버터 10g","소금·후추 약간"],"steps":["면을 삶고 면수를 남겨요.","팬에 버터를 녹여 버섯과 양파를 볶아요.","생크림과 면수를 넣고 약불로 끓여요.","면을 넣어 섞고 후추와 치즈로 마무리해요."]},{"name":"버섯 오일파스타","category":"파스타·오일","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","버섯","마늘"],"optional":["베이컨","페페론치노"],"seasonings":["올리브유","소금","후추"],"ingredientLines":["파스타면 100g","버섯 1줌","마늘 3쪽"],"optionalLines":["베이컨 1~2줄 또는 페페론치노 약간"],"seasoningLines":["올리브유 2큰술","소금·후추 약간"],"steps":["면을 삶고 면수를 조금 남겨요.","팬에 올리브유와 마늘을 볶아요.","버섯과 베이컨을 넣는다면 충분히 볶아요.","면과 면수를 넣고 섞어 소금과 후추로 간해요."]},{"name":"참치 토마토파스타","category":"파스타·간편식","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","참치","토마토소스"],"optional":["양파","마늘","올리브"],"seasonings":["올리브유","후추","소금"],"ingredientLines":["파스타면 100g","참치 1/2캔","토마토소스 150g"],"optionalLines":["양파·마늘 약간"],"seasoningLines":["올리브유 1큰술","후추·소금 약간"],"steps":["면을 삶아요.","팬에 양파와 마늘을 볶고 참치의 기름을 조절해 넣어요.","토마토소스를 넣고 끓여요.","면을 넣어 섞고 간을 확인해요."]},{"name":"참치 오일파스타","category":"파스타·간편식","time":17,"level":"쉬움","servings":"1인분","ingredients":["파스타면","참치","마늘"],"optional":["양파","김가루","페페론치노"],"seasonings":["올리브유","간장","후추"],"ingredientLines":["파스타면 100g","참치 1/2캔","마늘 3쪽"],"optionalLines":["양파 약간","김가루 약간"],"seasoningLines":["올리브유 1큰술","간장 1작은술","후추 약간"],"steps":["면을 삶아 면수를 남겨요.","팬에 마늘과 양파를 볶아요.","참치를 넣고 면과 면수를 더해 섞어요.","간장으로 간을 조절하고 김가루와 후추를 곁들여요."]},{"name":"김치 베이컨 파스타","category":"파스타·퓨전","time":20,"level":"쉬움","servings":"1인분","ingredients":["파스타면","김치","베이컨"],"optional":["양파","마늘","파마산 치즈"],"seasonings":["올리브유","설탕","후추"],"ingredientLines":["파스타면 100g","김치 1/2컵","베이컨 2줄"],"optionalLines":["양파·마늘 약간","치즈 약간"],"seasoningLines":["올리브유 1큰술","설탕 약간(김치가 많이 시면)","후추 약간"],"steps":["면을 삶아요.","팬에 베이컨을 볶고 김치와 양파를 넣어 충분히 볶아요.","삶은 면과 면수를 넣어 볶듯이 섞어요.","신맛을 확인해 설탕을 소량 조절하고 후추로 마무리해요."]},{"name":"김치 크림파스타","category":"파스타·퓨전","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","김치","생크림"],"optional":["베이컨","양파","파마산 치즈"],"seasonings":["마늘","후추","올리브유"],"ingredientLines":["파스타면 100g","김치 1/3~1/2컵","생크림 100ml"],"optionalLines":["베이컨 1~2줄","양파 약간","치즈 약간"],"seasoningLines":["마늘 1쪽","올리브유 약간","후추 약간"],"steps":["면을 삶아요.","팬에 마늘과 김치를 볶고 베이컨을 넣는다면 충분히 익혀요.","생크림을 넣어 약불에서 데워요.","면을 넣고 섞어 후추와 치즈로 마무리해요."]},{"name":"불닭크림파스타","category":"파스타·매콤","time":20,"level":"보통","servings":"1인분","ingredients":["파스타면","불닭소스","생크림"],"optional":["베이컨","모짜렐라치즈","양파"],"seasonings":["마늘","후추","올리브유"],"ingredientLines":["파스타면 100g","불닭소스 1큰술부터","생크림 100~120ml"],"optionalLines":["베이컨 2줄","모짜렐라치즈 20g","양파 약간"],"seasoningLines":["마늘 1쪽","올리브유 약간","후추 약간"],"steps":["면을 삶고 면수 2큰술을 남겨요.","팬에 베이컨과 양파, 마늘을 볶아요.","생크림과 불닭소스를 조금씩 넣어 맛을 보며 섞어요.","면과 면수를 넣고 약불에서 마무리해요. 불닭소스는 제품의 매운 정도에 맞춰 양을 조절해요."]},{"name":"고추장 크림파스타","category":"파스타·퓨전","time":20,"level":"보통","servings":"1인분","ingredients":["파스타면","고추장","생크림"],"optional":["베이컨","양파","버섯"],"seasonings":["마늘","올리브유","후추"],"ingredientLines":["파스타면 100g","고추장 1/2~1큰술","생크림 100ml"],"optionalLines":["베이컨 2줄 또는 버섯 1줌","양파 약간"],"seasoningLines":["마늘 1쪽","올리브유 약간","후추 약간"],"steps":["면을 삶아요.","팬에 베이컨이나 버섯과 양파, 마늘을 볶아요.","생크림에 고추장을 풀어 팬에 넣고 약불로 섞어요.","면을 넣고 간과 농도를 확인해요."]},{"name":"바질페스토 파스타","category":"파스타·소스","time":15,"level":"쉬움","servings":"1인분","ingredients":["파스타면","바질페스토"],"optional":["방울토마토","새우","파마산 치즈"],"seasonings":["올리브유","후추"],"ingredientLines":["파스타면 100g","바질페스토 1~1.5큰술"],"optionalLines":["방울토마토 5개 또는 새우 5마리","치즈 약간"],"seasoningLines":["올리브유 약간","후추 약간"],"steps":["면을 삶고 면수를 조금 남겨요.","새우를 넣는다면 팬에서 충분히 익혀요.","불을 끄고 바질페스토와 면수로 면을 버무려요.","토마토나 치즈를 곁들여 바로 먹어요."]},{"name":"봉골레풍 바지락 파스타","category":"파스타·해산물","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","바지락","마늘"],"optional":["페페론치노","대파"],"seasonings":["올리브유","화이트와인","소금","후추"],"ingredientLines":["파스타면 100g","해감 바지락 200g","마늘 3쪽"],"optionalLines":["페페론치노 약간"],"seasoningLines":["올리브유 2큰술","화이트와인 2큰술(선택)","소금·후추 약간"],"steps":["바지락은 해감된 제품을 사용하고 상태를 확인해요.","면을 삶는 동안 팬에 올리브유와 마늘을 볶아요.","바지락과 화이트와인을 넣고 뚜껑을 덮어 입이 열릴 때까지 가열해요.","삶은 면과 면수를 넣어 섞고 열리지 않은 조개는 버려요."]},{"name":"명란 오일파스타","category":"파스타·해산물","time":18,"level":"보통","servings":"1인분","ingredients":["파스타면","명란젓","마늘"],"optional":["김가루","쪽파","버터"],"seasonings":["올리브유","후추"],"ingredientLines":["파스타면 100g","명란젓 1/2~1줄","마늘 2쪽"],"optionalLines":["김가루·쪽파 약간"],"seasoningLines":["올리브유 1큰술","후추 약간","버터 5g(선택)"],"steps":["면을 삶고 면수를 남겨요.","팬에 올리브유와 마늘을 약불로 볶아요.","불을 끄고 명란과 면, 면수를 넣어 섞어요.","명란의 염도를 확인한 뒤 김가루와 쪽파를 올려요."]},{"name":"명란 크림파스타","category":"파스타·해산물","time":20,"level":"보통","servings":"1인분","ingredients":["파스타면","명란젓","생크림"],"optional":["양파","버섯","김가루"],"seasonings":["버터","후추"],"ingredientLines":["파스타면 100g","명란젓 1/2줄","생크림 100ml"],"optionalLines":["양파·버섯 약간","김가루 약간"],"seasoningLines":["버터 5g","후추 약간"],"steps":["면을 삶아요.","팬에 버터와 양파, 버섯을 볶아요.","생크림을 넣어 약불로 데우고 불을 끈 뒤 명란을 풀어요.","면을 넣어 섞고 김가루와 후추를 곁들여요."]},{"name":"소시지 토마토파스타","category":"파스타·간편식","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","소시지","토마토소스"],"optional":["양파","마늘","버섯"],"seasonings":["올리브유","후추","소금"],"ingredientLines":["파스타면 100g","소시지 2개","토마토소스 150g"],"optionalLines":["양파·마늘·버섯 약간"],"seasoningLines":["올리브유 1큰술","후추·소금 약간"],"steps":["면을 삶아요.","소시지를 썰어 팬에서 노릇하게 굽고 채소를 볶아요.","토마토소스를 넣고 끓여요.","면을 넣어 섞고 간을 조절해요."]},{"name":"햄 크림파스타","category":"파스타·간편식","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","햄","우유"],"optional":["버섯","양파","치즈"],"seasonings":["버터","밀가루","후추","소금"],"ingredientLines":["파스타면 100g","햄 2~3장","우유 180ml"],"optionalLines":["버섯·양파 약간","치즈 1장(선택)"],"seasoningLines":["버터 10g","밀가루 1작은술","후추·소금 약간"],"steps":["면을 삶아요.","팬에 버터를 녹이고 햄과 채소를 볶아요.","밀가루를 넣어 짧게 볶은 뒤 우유를 조금씩 넣어 풀어요.","소스가 걸쭉해지면 면을 넣고 후추로 마무리해요."]},{"name":"베이컨 버섯 크림파스타","category":"파스타·크림","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","베이컨","버섯","생크림"],"optional":["양파","파마산 치즈"],"seasonings":["마늘","버터","후추","소금"],"ingredientLines":["파스타면 100g","베이컨 2줄","버섯 1줌","생크림 100ml"],"optionalLines":["양파·치즈 약간"],"seasoningLines":["마늘 1쪽","버터 5g","후추·소금 약간"],"steps":["면을 삶아요.","팬에서 베이컨을 볶고 버섯과 양파를 더해 수분을 날려요.","마늘과 버터, 생크림을 넣고 약불로 섞어요.","면을 넣고 후추와 치즈로 마무리해요."]},{"name":"베이컨 양배추 오일파스타","category":"파스타·오일","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","베이컨","양배추"],"optional":["마늘","페페론치노"],"seasonings":["올리브유","소금","후추"],"ingredientLines":["파스타면 100g","베이컨 2줄","양배추 1줌"],"optionalLines":["마늘·페페론치노 약간"],"seasoningLines":["올리브유 1.5큰술","소금·후추 약간"],"steps":["면을 삶아요.","팬에 베이컨을 볶고 마늘을 넣어요.","양배추를 넣어 숨이 살짝 죽을 때까지 볶아요.","면과 면수를 넣고 섞어 간을 맞춰요."]},{"name":"치즈 토마토파스타","category":"파스타·치즈","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","토마토소스","모짜렐라치즈"],"optional":["베이컨","버섯","바질"],"seasonings":["올리브유","마늘","후추"],"ingredientLines":["파스타면 100g","토마토소스 150g","모짜렐라치즈 40g"],"optionalLines":["베이컨 또는 버섯 약간"],"seasoningLines":["올리브유 1큰술","마늘 1쪽","후추 약간"],"steps":["면을 삶아요.","팬에 마늘과 선택한 토핑을 볶아요.","토마토소스를 넣고 면을 섞어요.","치즈를 올려 뚜껑을 덮고 녹을 때까지 약불로 익혀요."]},{"name":"레몬 버터 파스타","category":"파스타·오일","time":17,"level":"쉬움","servings":"1인분","ingredients":["파스타면","버터","레몬"],"optional":["새우","마늘","파마산 치즈"],"seasonings":["소금","후추","올리브유"],"ingredientLines":["파스타면 100g","버터 15g","레몬즙 1큰술"],"optionalLines":["새우 5마리 또는 마늘 2쪽","치즈 약간"],"seasoningLines":["소금·후추 약간","올리브유 약간"],"steps":["면을 삶고 면수를 남겨요.","새우를 사용한다면 팬에서 완전히 익혀요.","불을 낮추고 버터와 면수, 레몬즙을 섞어요.","면을 넣어 버무리고 레몬 향과 간을 확인해요."]},{"name":"원팬 토마토 파스타","category":"파스타·간편식","time":20,"level":"쉬움","servings":"1인분","ingredients":["파스타면","토마토소스"],"optional":["베이컨","양파","마늘","버섯"],"seasonings":["물","올리브유","소금","후추"],"ingredientLines":["파스타면 100g","토마토소스 150g"],"optionalLines":["베이컨·양파·마늘·버섯 중 있는 재료"],"seasoningLines":["물 350~450ml(면 상태에 맞게)","올리브유 1큰술","소금·후추 약간"],"steps":["깊은 팬에 면과 토마토소스, 물, 올리브유를 넣어요.","선택한 채소나 베이컨을 넣고 끓여요.","면이 팬에 붙지 않게 자주 저어 포장지 조리 시간에 맞춰 익혀요.","물이 너무 많으면 졸이고 부족하면 조금씩 보충해 농도를 맞춰요."]},{"name":"냉동해물 토마토파스타","category":"파스타·해산물","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","냉동해물믹스","토마토소스"],"optional":["마늘","양파","파마산 치즈"],"seasonings":["올리브유","소금","후추"],"ingredientLines":["파스타면 100g","냉동해물믹스 120g","토마토소스 150g"],"optionalLines":["마늘·양파 약간","치즈 약간"],"seasoningLines":["올리브유 1큰술","소금·후추 약간"],"steps":["해물은 제품 안내에 따라 해동하고 물기를 빼요.","면을 삶아요.","팬에 마늘과 양파를 볶고 해물을 넣어 충분히 익혀요.","토마토소스와 면을 넣고 섞어 마무리해요."]},{"name":"베이컨 콘 크림파스타","category":"파스타·크림","time":20,"level":"쉬움","servings":"1인분","ingredients":["파스타면","베이컨","우유","옥수수"],"optional":["양파","모짜렐라치즈"],"seasonings":["버터","밀가루","후추","소금"],"ingredientLines":["파스타면 100g","베이컨 2줄","우유 180ml","옥수수 3큰술"],"optionalLines":["양파 약간","모짜렐라치즈 약간"],"seasoningLines":["버터 10g","밀가루 1작은술","후추·소금 약간"],"steps":["면을 삶아요.","팬에서 베이컨과 양파, 옥수수를 볶아요.","버터와 밀가루를 넣어 볶고 우유를 조금씩 부어 소스를 만들어요.","삶은 면을 넣고 치즈를 녹여 마무리해요."]},{"name":"베이컨 페스토 파스타","category":"파스타·소스","time":18,"level":"쉬움","servings":"1인분","ingredients":["파스타면","베이컨","바질페스토"],"optional":["방울토마토","버섯","파마산 치즈"],"seasonings":["올리브유","후추"],"ingredientLines":["파스타면 100g","베이컨 2줄","바질페스토 1큰술"],"optionalLines":["방울토마토·버섯 약간","치즈 약간"],"seasoningLines":["올리브유 약간","후추 약간"],"steps":["면을 삶아요.","팬에서 베이컨과 버섯을 충분히 익혀요.","불을 끄고 면과 바질페스토, 면수를 넣어 버무려요.","방울토마토와 치즈를 곁들여요."]},{"name":"베이컨 김치 크림파스타","category":"파스타·퓨전","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","베이컨","김치","우유"],"optional":["생크림","양파","치즈"],"seasonings":["버터","마늘","후추"],"ingredientLines":["파스타면 100g","베이컨 2줄","김치 1/3컵","우유 100ml"],"optionalLines":["생크림 30ml 또는 치즈 1장","양파 약간"],"seasoningLines":["버터 5g","마늘 1쪽","후추 약간"],"steps":["면을 삶아요.","팬에서 베이컨과 김치, 양파를 볶아요.","우유와 선택한 생크림 또는 치즈를 넣어 약불로 데워요.","면을 넣고 소스가 묻도록 섞어요."]},{"name":"마라 크림파스타","category":"파스타·퓨전","time":22,"level":"보통","servings":"1인분","ingredients":["파스타면","마라소스","우유"],"optional":["베이컨","버섯","청경채"],"seasonings":["마늘","후추"],"ingredientLines":["파스타면 100g","마라소스 1큰술부터","우유 120ml"],"optionalLines":["베이컨 1~2줄","버섯·청경채 약간"],"seasoningLines":["마늘 1쪽","후추 약간"],"steps":["면을 삶아요.","팬에 베이컨과 마늘, 버섯을 볶아요.","우유와 마라소스를 넣고 약불로 섞어요.","면과 청경채를 넣어 익히고 매운맛과 염도를 확인해요."]},{"name":"로제 떡볶이","category":"분식·떡볶이","time":22,"level":"보통","servings":"1~2인분","ingredients":["떡볶이떡","고추장","우유"],"optional":["어묵","베이컨","양배추"],"seasonings":["설탕","고춧가루","간장"],"ingredientLines":["떡볶이떡 250g","고추장 1큰술","우유 150ml"],"optionalLines":["어묵 1장","베이컨 1줄 또는 양배추 약간"],"seasoningLines":["설탕 1작은술","고춧가루 약간","간장 1작은술"],"steps":["떡이 딱딱하면 물에 불려요.","팬에 물과 고추장, 설탕, 간장을 풀고 떡과 어묵을 끓여요.","떡이 부드러워지면 우유를 넣고 약불로 끓여요.","양배추나 베이컨을 넣었다면 충분히 익혀 농도를 맞춰요."]},{"name":"간장 떡볶이","category":"분식·떡볶이","time":18,"level":"쉬움","servings":"1~2인분","ingredients":["떡볶이떡","간장"],"optional":["어묵","양파","대파"],"seasonings":["설탕","참기름","식용유"],"ingredientLines":["떡볶이떡 250g","간장 1.5큰술"],"optionalLines":["어묵 1장","양파·대파 약간"],"seasoningLines":["설탕 1큰술","참기름 약간","물 150ml"],"steps":["떡이 딱딱하면 불려요.","팬에 기름을 두르고 양파와 어묵을 볶아요.","떡과 물, 간장, 설탕을 넣고 졸여요.","떡이 말랑해지면 대파와 참기름을 넣어요."]},{"name":"베이컨 김치볶음밥","category":"볶음밥","time":15,"level":"쉬움","servings":"1인분","ingredients":["밥","김치","베이컨"],"optional":["계란","대파","김가루"],"seasonings":["식용유","간장","참기름"],"ingredientLines":["밥 1공기","김치 1/2컵","베이컨 2줄"],"optionalLines":["계란 1개","대파·김가루 약간"],"seasoningLines":["식용유 1큰술","간장 1작은술","참기름 약간"],"steps":["베이컨을 잘라 팬에서 익혀요.","김치와 대파를 넣어 충분히 볶아요.","밥을 넣고 덩어리를 풀어가며 볶아요.","간장으로 간을 보고 참기름을 둘러요."]},{"name":"베이컨 계란볶음밥","category":"볶음밥","time":12,"level":"쉬움","servings":"1인분","ingredients":["밥","베이컨","계란"],"optional":["대파","당근","양파"],"seasonings":["식용유","소금","후추"],"ingredientLines":["밥 1공기","베이컨 2줄","계란 1개"],"optionalLines":["대파·당근 약간"],"seasoningLines":["식용유 1큰술","소금·후추 약간"],"steps":["베이컨과 채소를 작게 썰어요.","팬에 베이컨을 볶고 채소를 더해 익혀요.","계란을 넣어 스크램블한 뒤 밥을 넣어요.","밥알을 풀어 볶고 소금과 후추로 간해요."]},{"name":"베이컨 숙주볶음밥","category":"볶음밥","time":15,"level":"쉬움","servings":"1인분","ingredients":["밥","베이컨","숙주"],"optional":["계란","대파"],"seasonings":["굴소스","식용유","후추"],"ingredientLines":["밥 1공기","베이컨 2줄","숙주 1줌"],"optionalLines":["계란 1개","대파 약간"],"seasoningLines":["굴소스 1작은술","식용유 1큰술","후추 약간"],"steps":["베이컨을 볶아 기름을 내요.","숙주와 대파를 센 불에서 짧게 볶아요.","밥을 넣고 고슬고슬하게 볶아요.","굴소스로 간을 맞추고 후추를 뿌려요."]},{"name":"베이컨 감자볶음","category":"볶음·반찬","time":18,"level":"쉬움","servings":"1~2인분","ingredients":["감자","베이컨"],"optional":["양파","당근"],"seasonings":["식용유","소금","후추"],"ingredientLines":["감자 2개","베이컨 2줄"],"optionalLines":["양파·당근 약간"],"seasoningLines":["식용유 1작은술","소금·후추 약간"],"steps":["감자를 얇게 채 썰어 전분기를 헹구고 물기를 빼요.","팬에 베이컨을 먼저 볶아요.","감자와 채소를 넣고 감자가 익을 때까지 볶아요.","베이컨의 간을 고려해 소금과 후추를 조절해요."]},{"name":"버섯 치즈 리조또","category":"밥요리·리조또","time":22,"level":"보통","servings":"1인분","ingredients":["밥","버섯","우유","치즈"],"optional":["양파","베이컨"],"seasonings":["버터","마늘","후추","소금"],"ingredientLines":["밥 1공기","버섯 1줌","우유 150ml","슬라이스 치즈 1장"],"optionalLines":["양파 약간","베이컨 1줄(선택)"],"seasoningLines":["버터 10g","마늘 약간","후추·소금 약간"],"steps":["팬에 버터를 녹여 양파와 버섯을 볶아요.","베이컨을 사용한다면 따로 충분히 익혀 넣어요.","밥과 우유를 넣고 저으며 끓여요.","치즈를 녹이고 간을 확인해 마무리해요."]},{"name":"햄마요 덮밥","category":"덮밥·간편식","time":10,"level":"쉬움","servings":"1인분","ingredients":["밥","햄","마요네즈"],"optional":["계란","김가루","양파"],"seasonings":["간장","후추"],"ingredientLines":["밥 1공기","햄 2~3장","마요네즈 1큰술"],"optionalLines":["계란 1개","김가루·양파 약간"],"seasoningLines":["간장 1작은술","후추 약간"],"steps":["햄을 먹기 좋게 썰어 팬에서 굽듯이 익혀요.","계란을 프라이하거나 스크램블로 익혀요.","밥 위에 햄과 계란을 올려요.","마요네즈와 간장, 김가루를 곁들여요."]},{"name":"스팸 김치덮밥","category":"덮밥·간편식","time":12,"level":"쉬움","servings":"1인분","ingredients":["밥","스팸","김치"],"optional":["계란","대파"],"seasonings":["식용유","참기름","고춧가루"],"ingredientLines":["밥 1공기","스팸 1/3캔","김치 1/2컵"],"optionalLines":["계란 1개","대파 약간"],"seasoningLines":["식용유 약간","참기름 약간","고춧가루 약간"],"steps":["스팸을 잘게 썰어 팬에 노릇하게 구워요.","김치를 넣어 충분히 볶아요.","밥 위에 볶은 재료를 올려요.","계란과 대파를 곁들이고 간은 맛을 본 뒤 조절해요."]},{"name":"소불고기 덮밥","category":"덮밥·고기","time":20,"level":"보통","servings":"1인분","ingredients":["밥","소고기","양파"],"optional":["대파","버섯"],"seasonings":["간장","설탕","다진마늘","참기름"],"ingredientLines":["밥 1공기","불고기용 소고기 150g","양파 1/4개"],"optionalLines":["대파·버섯 약간"],"seasoningLines":["간장 1큰술","설탕 1작은술","다진마늘 1/2작은술","참기름 약간"],"steps":["소고기에 간장, 설탕, 다진마늘을 버무려요.","팬에서 양파와 고기를 볶아 속까지 익혀요.","버섯이나 대파를 더해 볶아요.","밥 위에 올리고 참기름을 조금 둘러요."]},{"name":"돼지고기 간장덮밥","category":"덮밥·고기","time":18,"level":"쉬움","servings":"1인분","ingredients":["밥","돼지고기","간장"],"optional":["양파","대파","계란"],"seasonings":["설탕","다진마늘","식용유","후추"],"ingredientLines":["밥 1공기","돼지고기 150g","간장 1큰술"],"optionalLines":["양파·대파 약간","계란 1개(선택)"],"seasoningLines":["설탕 1작은술","다진마늘 1/2작은술","식용유·후추 약간"],"steps":["돼지고기를 얇게 썰어요.","팬에 기름을 두르고 고기를 충분히 익혀요.","양파와 간장, 설탕, 다진마늘을 넣고 졸여요.","밥 위에 올리고 대파나 계란을 곁들여요."]},{"name":"닭고기 간장덮밥","category":"덮밥·고기","time":20,"level":"보통","servings":"1인분","ingredients":["밥","닭고기","간장"],"optional":["양파","대파","버섯"],"seasonings":["설탕","다진마늘","식용유","후추"],"ingredientLines":["밥 1공기","닭다리살 또는 닭가슴살 150g","간장 1큰술"],"optionalLines":["양파·대파·버섯 약간"],"seasoningLines":["설탕 1작은술","다진마늘 1/2작은술","식용유·후추 약간"],"steps":["닭고기를 한입 크기로 썰어요.","팬에서 닭고기를 겉면부터 익혀요.","양파와 간장, 설탕, 다진마늘을 넣고 닭고기가 완전히 익을 때까지 조려요.","밥 위에 올리고 대파를 곁들여요."]},{"name":"참치김치 덮밥","category":"덮밥·간편식","time":12,"level":"쉬움","servings":"1인분","ingredients":["밥","참치","김치"],"optional":["계란","대파","김가루"],"seasonings":["고춧가루","참기름","간장"],"ingredientLines":["밥 1공기","참치 1/2캔","김치 1/2컵"],"optionalLines":["계란 1개","대파·김가루 약간"],"seasoningLines":["고춧가루 약간","참기름 약간","간장 필요시 소량"],"steps":["김치를 잘게 썰어 팬에 볶아요.","참치를 넣고 함께 볶아 수분을 날려요.","밥 위에 볶은 김치를 올려요.","계란이나 김가루를 곁들이고 간을 확인해요."]},{"name":"두부 강정","category":"두부·반찬","time":20,"level":"보통","servings":"1~2인분","ingredients":["두부","전분"],"optional":["대파","깨"],"seasonings":["고추장","케첩","간장","설탕","식용유"],"ingredientLines":["두부 1/2모","전분 3큰술"],"optionalLines":["대파·깨 약간"],"seasoningLines":["고추장 1/2큰술","케첩 1큰술","간장 1작은술","설탕 1작은술"],"steps":["두부의 물기를 빼고 한입 크기로 썰어요.","두부에 전분을 묻혀 팬에서 사방을 노릇하게 익혀요.","고추장, 케첩, 간장, 설탕을 섞어 팬에서 끓여요.","두부를 넣어 소스를 얇게 입히고 대파와 깨를 뿌려요."]},{"name":"간장 두부조림","category":"두부·반찬","time":18,"level":"쉬움","servings":"1~2인분","ingredients":["두부","간장"],"optional":["대파","양파"],"seasonings":["고춧가루","다진마늘","설탕","참기름"],"ingredientLines":["두부 1모","간장 2큰술"],"optionalLines":["대파·양파 약간"],"seasoningLines":["고춧가루 1/2큰술","다진마늘 1/2큰술","설탕 1작은술","물 100ml"],"steps":["두부를 두툼하게 썰어 팬에서 앞뒤로 구워요.","간장, 고춧가루, 다진마늘, 설탕, 물을 섞어요.","양념을 두부 위에 붓고 약불에서 졸여요.","양념이 자작해지면 대파와 참기름을 넣어요."]},{"name":"계란 장조림","category":"달걀·반찬","time":25,"level":"쉬움","servings":"2인분","ingredients":["계란","간장"],"optional":["꽈리고추","마늘"],"seasonings":["설탕","물","후추"],"ingredientLines":["계란 4개","간장 4큰술"],"optionalLines":["꽈리고추·마늘 약간"],"seasoningLines":["설탕 1큰술","물 250ml","후추 약간"],"steps":["계란을 완숙으로 삶아 껍질을 벗겨요.","냄비에 간장, 설탕, 물을 넣고 끓여요.","계란과 마늘을 넣고 약불에서 굴려가며 색을 입혀요.","꽈리고추를 넣고 짧게 더 끓여 식혀요."]},{"name":"매콤 어묵볶음","category":"반찬·볶음","time":12,"level":"쉬움","servings":"2인분","ingredients":["어묵"],"optional":["양파","대파","당근"],"seasonings":["간장","고춧가루","설탕","식용유"],"ingredientLines":["어묵 3장"],"optionalLines":["양파·대파·당근 약간"],"seasoningLines":["간장 1큰술","고춧가루 1/2큰술","설탕 1작은술","식용유 1큰술"],"steps":["어묵을 먹기 좋은 크기로 썰어요.","팬에 기름을 두르고 양파와 당근을 볶아요.","어묵과 간장, 고춧가루, 설탕을 넣고 볶아요.","대파를 넣고 양념이 고루 묻으면 불을 꺼요."]},{"name":"소시지 야채볶음","category":"반찬·볶음","time":15,"level":"쉬움","servings":"1~2인분","ingredients":["소시지","양파","파프리카"],"optional":["당근","브로콜리"],"seasonings":["케첩","굴소스","식용유"],"ingredientLines":["소시지 5~6개","양파 1/4개","파프리카 1/2개"],"optionalLines":["당근·브로콜리 약간"],"seasoningLines":["케첩 1큰술","굴소스 1/2작은술","식용유 약간"],"steps":["소시지에 칼집을 내고 채소를 썰어요.","팬에 소시지를 먼저 볶아요.","채소를 넣어 숨이 살짝 죽을 때까지 볶아요.","케첩과 굴소스를 넣어 짧게 볶아 마무리해요."]},{"name":"콩나물무침","category":"반찬·나물","time":12,"level":"쉬움","servings":"2인분","ingredients":["콩나물"],"optional":["대파","당근"],"seasonings":["다진마늘","소금","참기름","깨"],"ingredientLines":["콩나물 200g"],"optionalLines":["대파·당근 약간"],"seasoningLines":["다진마늘 1/2작은술","소금 약간","참기름 1작은술","깨 약간"],"steps":["콩나물을 깨끗이 씻어요.","끓는 물에 콩나물을 익히고 물기를 빼요.","다진마늘, 소금, 참기름을 넣고 가볍게 무쳐요.","대파와 깨를 넣어 간을 확인해요."]},{"name":"숙주 베이컨볶음","category":"반찬·볶음","time":10,"level":"쉬움","servings":"1인분","ingredients":["숙주","베이컨"],"optional":["대파","양파"],"seasonings":["굴소스","후추","식용유"],"ingredientLines":["숙주 1줌","베이컨 2줄"],"optionalLines":["대파·양파 약간"],"seasoningLines":["굴소스 1/2작은술","후추 약간","식용유 약간"],"steps":["베이컨을 팬에서 충분히 익혀요.","대파와 양파를 넣어 볶아요.","숙주를 넣고 센 불에서 짧게 볶아요.","굴소스와 후추로 간해 숙주가 숨이 과하게 죽기 전에 마무리해요."]},{"name":"감자전","category":"전·부침","time":20,"level":"보통","servings":"1~2인분","ingredients":["감자"],"optional":["양파","청양고추"],"seasonings":["소금","식용유","전분"],"ingredientLines":["감자 2~3개"],"optionalLines":["양파 1/8개","청양고추 약간"],"seasoningLines":["소금 약간","식용유","전분 1큰술(선택)"],"steps":["감자를 강판에 갈거나 곱게 갈아요.","수분이 많으면 잠시 두고 윗물을 따라내 전분을 가라앉혀 섞어요.","소금으로 간하고 팬에 기름을 넉넉히 둘러 얇게 부쳐요.","양면을 노릇하게 익혀요."]},{"name":"김치전","category":"전·부침","time":18,"level":"쉬움","servings":"1~2인분","ingredients":["김치","부침가루"],"optional":["대파","참치","베이컨"],"seasonings":["물","식용유"],"ingredientLines":["김치 1컵","부침가루 1컵"],"optionalLines":["대파·참치·베이컨 중 있는 재료"],"seasoningLines":["물 약 3/4컵(반죽 농도 조절)","식용유"],"steps":["김치를 잘게 썰어요.","부침가루와 물을 섞어 흐르는 정도의 반죽을 만들어요.","김치를 넣고 선택 재료를 섞어요.","달군 팬에 얇게 펴 양면을 바삭하게 부쳐요."]},{"name":"참치전","category":"전·부침","time":15,"level":"쉬움","servings":"1~2인분","ingredients":["참치","계란"],"optional":["양파","대파","당근"],"seasonings":["부침가루","후추","식용유"],"ingredientLines":["참치 1캔","계란 1개"],"optionalLines":["양파·대파·당근 다진 것 약간"],"seasoningLines":["부침가루 2큰술","후추 약간","식용유"],"steps":["참치의 기름을 빼요.","계란과 잘게 다진 채소, 부침가루를 넣어 섞어요.","팬에 기름을 두르고 한 숟가락씩 떠서 부쳐요.","속까지 익도록 중약불에서 양면을 익혀요."]},{"name":"어묵탕","category":"국·탕","time":18,"level":"쉬움","servings":"1~2인분","ingredients":["어묵","무"],"optional":["대파","청양고추"],"seasonings":["국간장","멸치육수","다진마늘"],"ingredientLines":["어묵 3장","무 1/8개"],"optionalLines":["대파·청양고추 약간"],"seasoningLines":["멸치육수 또는 물 600ml","국간장 1큰술","다진마늘 약간"],"steps":["무를 얇게 썰어요.","냄비에 육수와 무를 넣고 무가 투명해질 때까지 끓여요.","어묵을 넣고 충분히 데워요.","국간장과 다진마늘로 간하고 대파를 넣어요."]},{"name":"콩나물국","category":"국·탕","time":15,"level":"쉬움","servings":"1~2인분","ingredients":["콩나물"],"optional":["대파","청양고추"],"seasonings":["다진마늘","국간장","소금","멸치육수"],"ingredientLines":["콩나물 150g"],"optionalLines":["대파·청양고추 약간"],"seasoningLines":["물 또는 멸치육수 600ml","다진마늘 1/2작은술","국간장 1큰술","소금 약간"],"steps":["콩나물을 씻어 준비해요.","냄비에 물이나 육수를 끓여 콩나물을 넣어요.","뚜껑을 열거나 닫은 상태를 유지하며 충분히 익혀요.","다진마늘과 국간장으로 간하고 대파를 넣어요."]},{"name":"미역국","category":"국·탕","time":25,"level":"쉬움","servings":"1~2인분","ingredients":["건미역"],"optional":["소고기","두부"],"seasonings":["참기름","국간장","다진마늘"],"ingredientLines":["건미역 8~10g"],"optionalLines":["소고기 80g(선택)"],"seasoningLines":["참기름 1큰술","국간장 1큰술","다진마늘 약간","물 700ml"],"steps":["건미역을 물에 불려 씻고 먹기 좋게 잘라요.","소고기를 넣는다면 참기름에 먼저 볶아요.","미역을 넣고 함께 볶다가 물을 부어요.","중불에서 충분히 끓이고 국간장과 다진마늘로 간해요."]},{"name":"만두국","category":"국·탕","time":18,"level":"쉬움","servings":"1인분","ingredients":["냉동만두","계란"],"optional":["대파","김가루"],"seasonings":["국간장","멸치육수","후추"],"ingredientLines":["냉동만두 5~6개","계란 1개"],"optionalLines":["대파·김가루 약간"],"seasoningLines":["물 또는 육수 500ml","국간장 1큰술","후추 약간"],"steps":["냄비에 물이나 육수를 끓여요.","냉동만두를 넣고 제품 안내에 따라 속까지 익혀요.","계란을 풀어 천천히 둘러 넣어요.","국간장과 후추로 간하고 대파와 김가루를 올려요."]},{"name":"감자 수제비","category":"국·면","time":30,"level":"보통","servings":"1~2인분","ingredients":["밀가루","감자"],"optional":["애호박","양파","대파"],"seasonings":["멸치육수","국간장","다진마늘","소금"],"ingredientLines":["밀가루 1컵","감자 1개"],"optionalLines":["애호박·양파·대파 약간"],"seasoningLines":["물 1/3컵(반죽용)","육수 600ml","국간장 1큰술","다진마늘 약간"],"steps":["밀가루에 물과 소금을 조금씩 넣어 치대고 20분 휴지해요.","육수에 감자와 채소를 넣고 끓여요.","반죽을 얇게 떼어 넣고 떠오를 때까지 익혀요.","국간장과 다진마늘로 간하고 대파를 넣어요."]},{"name":"닭볶음탕","category":"고기·조림","time":40,"level":"보통","servings":"2인분","ingredients":["닭고기","감자","양파"],"optional":["당근","대파"],"seasonings":["고추장","고춧가루","간장","설탕","다진마늘"],"ingredientLines":["닭고기 500g","감자 1개","양파 1/2개"],"optionalLines":["당근·대파 약간"],"seasoningLines":["고추장 1큰술","고춧가루 1큰술","간장 2큰술","설탕 1큰술","다진마늘 1큰술","물 500ml"],"steps":["닭고기는 씻기보다 핏물을 정리하고 제품 안내에 맞게 준비해요.","냄비에 닭고기와 물을 넣고 끓이며 거품을 걷어요.","감자와 양파, 양념을 넣고 중불에서 끓여요.","닭고기가 속까지 완전히 익고 감자가 부드러워질 때까지 조려요."]},{"name":"고등어 무조림","category":"생선·조림","time":30,"level":"보통","servings":"1~2인분","ingredients":["고등어","무","간장"],"optional":["대파","양파"],"seasonings":["고춧가루","다진마늘","설탕","생강"],"ingredientLines":["고등어 2토막","무 1/4개","간장 2큰술"],"optionalLines":["대파·양파 약간"],"seasoningLines":["고춧가루 1큰술","다진마늘 1큰술","설탕 1작은술","물 250ml"],"steps":["무를 두툼하게 썰어 냄비 바닥에 깔아요.","고등어를 올리고 간장, 고춧가루, 다진마늘, 설탕, 물을 넣어요.","중불에서 끓인 뒤 국물을 끼얹으며 무가 익도록 조려요.","고등어가 부서지지 않게 조심해 대파를 넣어 마무리해요."]},{"name":"돼지고기 김치찌개","category":"한식·찌개","time":25,"level":"쉬움","servings":"1~2인분","ingredients":["돼지고기","김치"],"optional":["두부","양파","대파"],"seasonings":["고춧가루","다진마늘","국간장","식용유"],"ingredientLines":["돼지고기 150g","김치 1컵"],"optionalLines":["두부 1/3모","양파·대파 약간"],"seasoningLines":["고춧가루 약간","다진마늘 1/2큰술","물 500ml","국간장 필요시 소량"],"steps":["냄비에 돼지고기를 볶아 겉면을 익혀요.","김치를 넣고 함께 볶아요.","물을 붓고 끓인 뒤 다진마늘과 고춧가루를 넣어요.","고기가 완전히 익으면 두부와 대파를 넣고 간을 확인해요."]},{"name":"참치마요 주먹밥","category":"간편식·주먹밥","time":12,"level":"쉬움","servings":"1인분","ingredients":["밥","참치","마요네즈","김가루"],"optional":["단무지","옥수수"],"seasonings":["참기름","소금","깨"],"ingredientLines":["밥 1공기","참치 1/2캔","마요네즈 1큰술","김가루 2큰술"],"optionalLines":["단무지·옥수수 약간"],"seasoningLines":["참기름 1작은술","소금·깨 약간"],"steps":["참치의 기름을 빼고 마요네즈와 섞어요.","밥에 김가루와 참기름, 소금을 넣어 섞어요.","참치마요를 가운데 넣고 밥으로 감싸 동그랗게 빚어요.","손에 물을 묻혀 모양을 잡고 깨를 뿌려요."]},{"name":"베이컨 달걀 토스트","category":"빵·간편식","time":12,"level":"쉬움","servings":"1인분","ingredients":["식빵","베이컨","계란"],"optional":["치즈","양상추","토마토"],"seasonings":["버터","후추"],"ingredientLines":["식빵 2장","베이컨 2줄","계란 1개"],"optionalLines":["치즈 1장","양상추·토마토 약간"],"seasoningLines":["버터 약간","후추 약간"],"steps":["베이컨을 팬에서 충분히 익혀요.","계란을 프라이하거나 스크램블로 익혀요.","식빵을 굽고 버터를 얇게 발라요.","베이컨과 계란, 선택한 치즈와 채소를 넣어 조립해요."]},{"name":"햄치즈 토스트","category":"빵·간편식","time":8,"level":"쉬움","servings":"1인분","ingredients":["식빵","햄","치즈"],"optional":["계란","양상추"],"seasonings":["버터","케첩","머스터드"],"ingredientLines":["식빵 2장","햄 2장","치즈 1장"],"optionalLines":["계란 1개","양상추 약간"],"seasoningLines":["버터 약간","케첩·머스터드 취향껏"],"steps":["식빵을 팬이나 토스터에 구워요.","햄과 계란을 충분히 익혀요.","빵에 케첩이나 머스터드를 얇게 바르고 햄과 치즈를 올려요.","따뜻할 때 접어 먹거나 반으로 잘라요."]},{"name":"프렌치토스트","category":"빵·간편식","time":12,"level":"쉬움","servings":"1인분","ingredients":["식빵","계란","우유"],"optional":["바나나","딸기"],"seasonings":["설탕","버터","시나몬"],"ingredientLines":["식빵 2장","계란 1개","우유 3큰술"],"optionalLines":["바나나·딸기 약간"],"seasoningLines":["설탕 1작은술","버터 1큰술","시나몬 약간"],"steps":["계란과 우유, 설탕을 섞어요.","식빵 양면을 달걀물에 짧게 적셔요.","팬에 버터를 녹여 약불에서 양면을 천천히 익혀요.","속까지 익었는지 확인하고 과일이나 시나몬을 곁들여요."]},{"name":"참치 샌드위치","category":"빵·간편식","time":10,"level":"쉬움","servings":"1인분","ingredients":["식빵","참치","마요네즈"],"optional":["양파","양상추","오이"],"seasonings":["후추","머스터드"],"ingredientLines":["식빵 2장","참치 1/2캔","마요네즈 1큰술"],"optionalLines":["양파·양상추·오이 약간"],"seasoningLines":["후추 약간","머스터드 약간"],"steps":["참치의 기름을 빼고 마요네즈와 후추를 섞어요.","양파와 채소를 얇게 썰어요.","식빵에 참치마요와 채소를 올려요.","다른 빵으로 덮어 반으로 잘라요."]},{"name":"불닭 치즈 떡볶이","category":"분식·매콤","time":18,"level":"쉬움","servings":"1인분","ingredients":["떡볶이떡","불닭소스","모짜렐라치즈"],"optional":["어묵","대파"],"seasonings":["설탕","물","우유"],"ingredientLines":["떡볶이떡 200g","불닭소스 1큰술부터","모짜렐라치즈 40g"],"optionalLines":["어묵·대파 약간"],"seasoningLines":["설탕 1작은술","물 180ml 또는 우유 일부"],"steps":["떡을 물에 불려요.","팬에 물과 불닭소스를 넣고 섞어요.","떡과 어묵을 넣고 부드러워질 때까지 끓여요.","치즈를 올려 녹이고 매운맛을 확인해요."]},{"name":"쌈장 볶음밥","category":"볶음밥·장류","time":12,"level":"쉬움","servings":"1인분","ingredients":["밥","쌈장"],"optional":["베이컨","대파","양파","계란"],"seasonings":["식용유","참기름","깨"],"ingredientLines":["밥 1공기","쌈장 1큰술"],"optionalLines":["베이컨 1줄 또는 채소 약간","계란 1개(선택)"],"seasoningLines":["식용유 1큰술","참기름·깨 약간"],"steps":["베이컨과 채소를 사용한다면 먼저 볶아요.","밥을 넣어 고슬고슬하게 볶아요.","쌈장을 조금씩 넣어 섞고 짠맛을 확인해요.","불을 끄고 참기름과 깨를 넣어요."]}];
+sampleRecipes.push(...additionalRecipes);
+
+
+/*
+  보유 재료 이름을 표준 키로 연결합니다.
+  사용자가 등록하지 않은 재료는 보유한 것으로 간주하지 않습니다.
+*/
+const ingredientAliases = {
+  soySauce:["간장","진간장","양조간장","조림간장","맛간장"],
+  chickenStock:["치킨스톡","치킨 스톡","닭육수"],
+  bacon:["베이컨","통베이컨","슬라이스베이컨","베이컨슬라이스","훈제베이컨"],
+  mirin:["미림","미린"],
+  soupSoy:["국간장","조선간장"],
+  sugar:["설탕","백설탕","흑설탕","황설탕","갈색설탕"],
+  dashida:["다시다","쇠고기다시다","소고기다시다","해물다시다","멸치다시다","다시다(쇠고기맛)","쇠고기맛다시다","다시다(해물맛)","해물맛다시다"],
+  tunaExtract:["참치액","참치액젓"],
+  oysterSauce:["굴소스"],
+  anchovySauce:["멸치액젓","까나리액젓"],
+  broth:["멸치육수","다시마육수","멸치다시마육수","코인육수","육수팩","육수"],
+  mushroomSeasoning:["버섯조미료","버섯분말","표고버섯분말"],
+  cheongju:["청주","정종"],
+  cookingWine:["맛술","요리술","조리용술"],
+  vinegar:["식초","양조식초","현미식초","사과식초","레드와인식초","와인식초"],
+  redWineVinegar:["레드와인식초","와인식초"],
+  ketchup:["케첩","토마토케첩"],
+  gochujang:["고추장"],
+  chiliFlakes:["고춧가루","고추가루","굵은고춧가루","고운고춧가루","청양고춧가루"],
+  garlic:["마늘","통마늘","깐마늘","다진마늘","다진 마늘","간마늘","마늘다짐","편마늘","편 썬 마늘","으깬마늘"],
+  vegetableOil:["식용유","카놀라유","포도씨유","해바라기유","콩기름","대두유","옥수수유"],
+  oliveOil:["올리브유","올리브오일"],
+  margarine:["마가린"],
+  milk:["우유","일반우유","저지방우유","무지방우유","멸균우유"],
+  butter:["버터","무염버터","가염버터"],
+  cream:["생크림","휘핑크림"],
+  grana:["그라나파다노"],
+  pecorino:["페코리노로마노","페코리노"],
+  honey:["꿀"],
+  whiteWine:["화이트와인","백포도주"],
+  tahini:["타히니","참깨페이스트","참깨페이스트소스"],
+  almondButter:["아몬드버터"],
+  starch:["전분","옥수수전분","감자전분","타피오카전분"],
+  coconutCream:["코코넛크림"]
+};
+function normalizeName(value){
+  return String(value||"").toLocaleLowerCase().trim().replace(/[\s·・_()\-\[\]{}]/g,"");
+}
+
+/*
+  모든 재료에 공통으로 적용하는 재료 표준화 사전.
+  baseId: 기본 재료 정체성, form: 손질/가공 형태, state: 원물·조리·가공 상태.
+  aliases의 genericName은 레시피에 형태가 지정되지 않은 기본 이름으로 쓰였다는 뜻입니다.
+  자동 매칭은 같은 기본 재료·상태 안에서만 허용하며, 가능한 손질/조리 변환만 별도로 안내합니다.
+*/
+const ingredientProfiles = [
+  {
+    id:"garlic", label:"마늘", aliases:[
+      {names:["마늘"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"통"},
+      {names:["통마늘"],form:"whole",state:"fresh",generic:true,formLabel:"통"},
+      {names:["깐마늘","껍질 벗긴 마늘"],form:"peeled",state:"fresh",generic:true,formLabel:"깐"},
+      {names:["다진마늘","다진 마늘","간마늘","마늘다짐","마늘 다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["편마늘","편 썬 마늘","슬라이스마늘","얇게 썬 마늘"],form:"sliced",state:"fresh",generic:true,formLabel:"편"},
+      {names:["으깬마늘","빻은마늘","으깬 마늘"],form:"crushed",state:"fresh",generic:true,formLabel:"으깬"},
+      {names:["마늘가루","마늘분말","건조마늘분말"],form:"powder",state:"dried",generic:false,formLabel:"가루"}
+    ],
+    preparations:{whole:{peeled:"껍질을 벗겨 사용하세요.",minced:"껍질을 벗긴 뒤 잘게 다져 사용하세요.",sliced:"껍질을 벗긴 뒤 얇게 썰어 사용하세요.",crushed:"껍질을 벗긴 뒤 으깨 사용하세요."},peeled:{minced:"잘게 다져 사용하세요.",sliced:"얇게 썰어 사용하세요.",crushed:"으깨 사용하세요."},sliced:{minced:"더 잘게 다져 사용하세요.",crushed:"으깨 사용하세요."}}
+  },
+  {
+    id:"ginger",label:"생강",aliases:[
+      {names:["생강"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"원물"},
+      {names:["통생강"],form:"whole",state:"fresh",generic:true,formLabel:"원물"},
+      {names:["다진생강","간생강","생강다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["편생강","생강편","슬라이스생강"],form:"sliced",state:"fresh",generic:true,formLabel:"편"},
+      {names:["생강즙"],form:"juice",state:"fresh",generic:false,formLabel:"즙"},
+      {names:["생강가루","생강분말"],form:"powder",state:"dried",generic:false,formLabel:"가루"}
+    ],
+    preparations:{whole:{minced:"껍질을 정리한 뒤 잘게 다져 사용하세요.",sliced:"얇게 썰어 사용하세요."},sliced:{minced:"더 잘게 다져 사용하세요."}}
+  },
+  {
+    id:"onion",label:"양파",aliases:[
+      {names:["양파"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"통"},
+      {names:["통양파"],form:"whole",state:"fresh",generic:true,formLabel:"통"},
+      {names:["다진양파","양파다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["채썬양파","양파채","슬라이스양파"],form:"sliced",state:"fresh",generic:true,formLabel:"채·슬라이스"},
+      {names:["깍둑썬양파","깍둑양파"],form:"diced",state:"fresh",generic:true,formLabel:"깍둑"},
+      {names:["양파가루","양파분말"],form:"powder",state:"dried",generic:false,formLabel:"가루"}
+    ],
+    preparations:{whole:{minced:"껍질을 벗기고 잘게 다져 사용하세요.",sliced:"껍질을 벗기고 채 썰어 사용하세요.",diced:"껍질을 벗기고 깍둑썰기해 사용하세요."},sliced:{minced:"더 잘게 다져 사용하세요.",diced:"짧게 잘라 깍둑 형태로 사용하세요."}}
+  },
+  {
+    id:"greenOnion",label:"대파",aliases:[
+      {names:["대파","파"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"원물"},
+      {names:["다진대파","다진 파","파다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["송송썬대파","송송썬파","송송 썬 대파","대파송송"],form:"chopped",state:"fresh",generic:true,formLabel:"송송 썬"},
+      {names:["어슷썬대파","어슷 썬 대파","어슷썬파"],form:"diagonal",state:"fresh",generic:true,formLabel:"어슷 썬"},
+      {names:["채썬대파","대파채"],form:"sliced",state:"fresh",generic:true,formLabel:"채"},
+      {names:["대파흰부분","대파 흰 부분"],form:"whitePart",state:"fresh",generic:false,formLabel:"흰 부분"},
+      {names:["대파초록부분","대파 초록 부분","대파잎"],form:"greenPart",state:"fresh",generic:false,formLabel:"초록 부분"}
+    ],
+    preparations:{whole:{minced:"잘게 다져 사용하세요.",chopped:"송송 썰어 사용하세요.",diagonal:"어슷하게 썰어 사용하세요.",sliced:"채 썰어 사용하세요."},chopped:{minced:"더 잘게 다져 사용하세요."},diagonal:{minced:"잘게 다져 사용하세요."}}
+  },
+  {
+    id:"scallion",label:"쪽파",aliases:[
+      {names:["쪽파"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"원물"},
+      {names:["다진쪽파","쪽파다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["송송썬쪽파","쪽파송송"],form:"chopped",state:"fresh",generic:true,formLabel:"송송 썬"}
+    ],
+    preparations:{whole:{minced:"잘게 다져 사용하세요.",chopped:"송송 썰어 사용하세요."},chopped:{minced:"더 잘게 다져 사용하세요."}}
+  },
+  {
+    id:"carrot",label:"당근",aliases:[
+      {names:["당근"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"통"},
+      {names:["통당근"],form:"whole",state:"fresh",generic:true,formLabel:"통"},
+      {names:["채썬당근","당근채","채친당근"],form:"julienne",state:"fresh",generic:true,formLabel:"채"},
+      {names:["다진당근","당근다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["깍둑썬당근","깍둑당근"],form:"diced",state:"fresh",generic:true,formLabel:"깍둑"},
+      {names:["강판에간당근","간당근"],form:"grated",state:"fresh",generic:true,formLabel:"간"},
+      {names:["당근가루","당근분말"],form:"powder",state:"dried",generic:false,formLabel:"가루"}
+    ],
+    preparations:{whole:{julienne:"껍질을 정리하고 채 썰어 사용하세요.",minced:"잘게 다져 사용하세요.",diced:"깍둑썰기해 사용하세요.",grated:"강판에 갈아 사용하세요."},julienne:{minced:"더 잘게 다져 사용하세요.",diced:"짧게 잘라 사용하세요."}}
+  },
+  {
+    id:"potato",label:"감자",aliases:[
+      {names:["감자"],form:"whole",state:"raw",generic:true,genericName:true,formLabel:"생감자"},
+      {names:["통감자"],form:"whole",state:"raw",generic:true,formLabel:"생감자"},
+      {names:["깐감자","껍질벗긴감자"],form:"peeled",state:"raw",generic:true,formLabel:"껍질 제거"},
+      {names:["감자채","채썬감자"],form:"julienne",state:"raw",generic:true,formLabel:"채"},
+      {names:["깍둑썬감자","깍둑감자"],form:"diced",state:"raw",generic:true,formLabel:"깍둑"},
+      {names:["삶은감자","찐감자"],form:"boiled",state:"cooked",generic:true,formLabel:"삶거나 찐"},
+      {names:["으깬감자","매시드포테이토"],form:"mashed",state:"cooked",generic:false,formLabel:"으깬"},
+      {names:["감자가루","감자분말"],form:"powder",state:"dried",generic:false,formLabel:"가루"}
+    ],
+    preparations:{whole:{peeled:"껍질을 벗겨 사용하세요.",julienne:"껍질을 벗기고 채 썰어 사용하세요.",diced:"껍질을 벗기고 깍둑썰기해 사용하세요."},peeled:{julienne:"채 썰어 사용하세요.",diced:"깍둑썰기해 사용하세요."},boiled:{mashed:"삶은 감자를 으깨 사용하세요."}},
+    statePreparations:{"raw:whole":{"cooked:boiled":"감자를 씻어 삶거나 쪄서 준비해야 해요.","cooked:mashed":"감자를 삶거나 찐 뒤 으깨서 준비해야 해요."},"raw:peeled":{"cooked:boiled":"껍질을 벗긴 감자를 삶거나 쪄서 준비해야 해요.","cooked:mashed":"껍질을 벗긴 감자를 삶거나 찐 뒤 으깨서 준비해야 해요."}}
+  },
+  {
+    id:"rice",label:"쌀·밥",aliases:[
+      {names:["쌀","생쌀","백미","멥쌀"],form:"grain",state:"dry",generic:true,formLabel:"생쌀"},
+      {names:["밥","흰밥","공기밥","공깃밥","찬밥","즉석밥","햇반"],form:"cookedRice",state:"cooked",generic:true,genericName:true,formLabel:"지은 밥"},
+      {names:["현미밥"],form:"brownRice",state:"cooked",generic:true,formLabel:"현미밥"},
+      {names:["현미","현미쌀"],form:"grain",state:"dry",generic:true,formLabel:"현미"}
+    ],
+    statePreparations:{"dry:grain":{"cooked:cookedRice":"쌀을 씻어 밥을 지어 준비해야 해요."}}
+  },
+  {
+    id:"egg",label:"달걀",aliases:[
+      {names:["계란","달걀"],form:"whole",state:"raw",generic:true,genericName:true,formLabel:"생달걀"},
+      {names:["계란흰자","달걀흰자","흰자"],form:"white",state:"raw",generic:false,formLabel:"흰자"},
+      {names:["계란노른자","달걀노른자","노른자"],form:"yolk",state:"raw",generic:false,formLabel:"노른자"},
+      {names:["삶은계란","삶은달걀","구운계란","구운달걀"],form:"boiled",state:"cooked",generic:true,formLabel:"삶거나 구운"},
+      {names:["계란후라이","달걀프라이","계란프라이","달걀후라이"],form:"fried",state:"cooked",generic:true,formLabel:"프라이"},
+      {names:["스크램블에그","스크램블계란","스크램블달걀"],form:"scrambled",state:"cooked",generic:true,formLabel:"스크램블"}
+    ],
+    statePreparations:{"raw:whole":{"cooked:boiled":"달걀을 삶아 준비해야 해요.","cooked:fried":"달걀을 프라이로 익혀 준비해야 해요.","cooked:scrambled":"달걀을 풀어 스크램블로 익혀 준비해야 해요."}}
+  },
+  {
+    id:"tomato",label:"토마토",aliases:[
+      {names:["토마토"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"생토마토"},
+      {names:["방울토마토"],form:"cherry",state:"fresh",generic:true,formLabel:"방울"},
+      {names:["다진토마토","토마토다이스","홀토마토통조림","홀토마토"],form:"canned",state:"processed",generic:false,formLabel:"통조림·다이스"},
+      {names:["토마토소스","파스타소스","토마토퓨레"],form:"sauce",state:"processed",generic:false,formLabel:"소스·퓨레"},
+      {names:["토마토페이스트"],form:"paste",state:"processed",generic:false,formLabel:"페이스트"}
+    ],
+    preparations:{whole:{diced:"꼭지를 제거하고 깍둑썰기해 사용하세요."}}
+  },
+  {
+    id:"freshChili",label:"생고추",aliases:[
+      {names:["고추","풋고추","청양고추","홍고추"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"생고추"},
+      {names:["다진고추","다진청양고추","고추다짐"],form:"minced",state:"fresh",generic:true,formLabel:"다진"},
+      {names:["송송썬고추","고추송송"],form:"chopped",state:"fresh",generic:true,formLabel:"송송 썬"}
+    ],
+    preparations:{whole:{minced:"씨와 꼭지를 요리에 맞게 정리하고 잘게 다져 사용하세요.",chopped:"송송 썰어 사용하세요."},chopped:{minced:"더 잘게 다져 사용하세요."}}
+  },
+  {
+    id:"corn",label:"옥수수",aliases:[
+      {names:["옥수수","통옥수수"],form:"cob",state:"fresh",generic:true,genericName:true,formLabel:"옥수수"},
+      {names:["옥수수알","옥수수알갱이","알옥수수"],form:"kernels",state:"fresh",generic:true,formLabel:"알"},
+      {names:["냉동옥수수","냉동옥수수알"],form:"kernels",state:"frozen",generic:true,formLabel:"냉동 알"},
+      {names:["캔옥수수","통조림옥수수","스위트콘"],form:"kernels",state:"canned",generic:true,formLabel:"통조림 알"}
+    ],
+    preparations:{cob:{kernels:"옥수수를 익힌 뒤 알을 잘라내 사용하세요."}}
+  },
+  {
+    id:"tofu",label:"두부",aliases:[
+      {names:["두부","부침두부","찌개두부","단단한두부"],form:"firm",state:"ready",generic:true,genericName:true,formLabel:"일반·단단한"},
+      {names:["연두부"],form:"soft",state:"ready",generic:true,formLabel:"연두부"},
+      {names:["순두부"],form:"silken",state:"ready",generic:true,formLabel:"순두부"},
+      {names:["으깬두부"],form:"mashed",state:"prepared",generic:false,formLabel:"으깬"}
+    ],
+    preparations:{firm:{mashed:"포크 등으로 으깨 사용하세요."}}
+  },
+  {
+    id:"pork",label:"돼지고기",aliases:[
+      {names:["돼지고기","돼지 고기"],form:"unspecifiedCut",state:"raw",generic:true,genericName:true,formLabel:"부위 미지정"},
+      {names:["삼겹살","돼지삼겹살"],form:"belly",state:"raw",generic:true,formLabel:"삼겹살"},
+      {names:["돼지목살","목살"],form:"shoulder",state:"raw",generic:true,formLabel:"목살"},
+      {names:["앞다리살","돼지앞다리살","뒷다리살","돼지뒷다리살"],form:"leg",state:"raw",generic:true,formLabel:"앞·뒷다리살"},
+      {names:["다진돼지고기","돼지고기다짐육","돼지다짐육"],form:"minced",state:"raw",generic:true,formLabel:"다짐육"}
+    ]
+  },
+  {
+    id:"beef",label:"소고기",aliases:[
+      {names:["소고기","쇠고기","소 고기"],form:"unspecifiedCut",state:"raw",generic:true,genericName:true,formLabel:"부위 미지정"},
+      {names:["소고기다짐육","다진소고기","쇠고기다짐육"],form:"minced",state:"raw",generic:true,formLabel:"다짐육"},
+      {names:["불고기용소고기","불고깃감"],form:"sliced",state:"raw",generic:true,formLabel:"불고기용"}
+    ]
+  },
+  {
+    id:"chicken",label:"닭고기",aliases:[
+      {names:["닭고기","닭"],form:"unspecifiedCut",state:"raw",generic:true,genericName:true,formLabel:"부위 미지정"},
+      {names:["닭가슴살"],form:"breast",state:"raw",generic:true,formLabel:"가슴살"},
+      {names:["닭다리살","닭다리"],form:"thigh",state:"raw",generic:true,formLabel:"다리살"},
+      {names:["닭날개","윙","닭봉"],form:"wing",state:"raw",generic:true,formLabel:"날개·봉"},
+      {names:["닭가슴살다짐육","다진닭고기"],form:"minced",state:"raw",generic:true,formLabel:"다짐육"}
+    ]
+  },
+  {
+    id:"soySauce",label:"간장",aliases:[
+      {names:["간장"],form:"unspecified",state:"liquid",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["진간장","양조간장"],form:"regular",state:"liquid",generic:true,formLabel:"진·양조"},
+      {names:["조림간장"],form:"braising",state:"liquid",generic:true,formLabel:"조림용"},
+      {names:["국간장","조선간장"],form:"soup",state:"liquid",generic:true,formLabel:"국간장"},
+      {names:["맛간장"],form:"seasoned",state:"liquid",generic:false,formLabel:"맛간장"}
+    ]
+  },
+  {
+    id:"sugar",label:"설탕",aliases:[
+      {names:["설탕"],form:"unspecified",state:"dry",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["백설탕","흰설탕"],form:"white",state:"dry",generic:true,formLabel:"백설탕"},
+      {names:["황설탕","갈색설탕"],form:"yellow",state:"dry",generic:true,formLabel:"황설탕"},
+      {names:["흑설탕"],form:"brown",state:"dry",generic:true,formLabel:"흑설탕"},
+      {names:["슈가파우더","분당","파우더슈거"],form:"powdered",state:"dry",generic:false,formLabel:"분당"}
+    ]
+  },
+  {
+    id:"salt",label:"소금",aliases:[
+      {names:["소금"],form:"unspecified",state:"dry",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["천일염","굵은소금"],form:"coarseSea",state:"dry",generic:true,formLabel:"굵은 천일염"},
+      {names:["꽃소금","가는소금","정제소금"],form:"fine",state:"dry",generic:true,formLabel:"고운 소금"}
+    ]
+  },
+  {
+    id:"seasonedSalt",label:"맛소금",aliases:[
+      {names:["맛소금"],form:"seasoned",state:"dry",generic:true,genericName:true,formLabel:"조미 소금"},
+      {names:["허브솔트","허브소금"],form:"herb",state:"dry",generic:true,formLabel:"허브 소금"}
+    ]
+  },
+  {
+    id:"vegetableOil",label:"식용유",aliases:[
+      {names:["식용유"],form:"neutral",state:"liquid",generic:true,genericName:true,formLabel:"일반 식용유"},
+      {names:["카놀라유"],form:"canola",state:"liquid",generic:true,formLabel:"카놀라유"},
+      {names:["포도씨유"],form:"grapeseed",state:"liquid",generic:true,formLabel:"포도씨유"},
+      {names:["해바라기유"],form:"sunflower",state:"liquid",generic:true,formLabel:"해바라기유"},
+      {names:["콩기름","대두유"],form:"soybean",state:"liquid",generic:true,formLabel:"콩기름"},
+      {names:["옥수수유"],form:"corn",state:"liquid",generic:true,formLabel:"옥수수유"}
+    ]
+  },
+  {
+    id:"oliveOil",label:"올리브유",aliases:[
+      {names:["올리브유","올리브오일"],form:"oil",state:"liquid",generic:true,genericName:true,formLabel:"올리브유"},
+      {names:["엑스트라버진올리브유","엑스트라버진올리브오일"],form:"extraVirgin",state:"liquid",generic:true,formLabel:"엑스트라 버진"}
+    ]
+  },
+  {
+    id:"milk",label:"우유",aliases:[
+      {names:["우유"],form:"unspecified",state:"liquid",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["일반우유","전지우유","멸균우유"],form:"whole",state:"liquid",generic:true,formLabel:"일반·전지"},
+      {names:["저지방우유"],form:"lowFat",state:"liquid",generic:true,formLabel:"저지방"},
+      {names:["무지방우유","탈지우유"],form:"skim",state:"liquid",generic:true,formLabel:"무지방"}
+    ]
+  },
+  {
+    id:"soyMilk",label:"두유",aliases:[
+      {names:["두유"],form:"unspecified",state:"liquid",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["무가당두유","무첨가두유"],form:"unsweetened",state:"liquid",generic:true,formLabel:"무가당"},
+      {names:["가당두유"],form:"sweetened",state:"liquid",generic:true,formLabel:"가당"}
+    ]
+  },
+  {
+    id:"butter",label:"버터",aliases:[
+      {names:["버터"],form:"unspecified",state:"ready",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["무염버터"],form:"unsalted",state:"ready",generic:true,formLabel:"무염"},
+      {names:["가염버터"],form:"salted",state:"ready",generic:true,formLabel:"가염"}
+    ]
+  },
+  {
+    id:"vinegar",label:"식초",aliases:[
+      {names:["식초"],form:"unspecified",state:"liquid",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["양조식초"],form:"brewed",state:"liquid",generic:true,formLabel:"양조"},
+      {names:["현미식초"],form:"brownRice",state:"liquid",generic:true,formLabel:"현미"},
+      {names:["사과식초"],form:"apple",state:"liquid",generic:true,formLabel:"사과"},
+      {names:["레드와인식초","와인식초"],form:"redWine",state:"liquid",generic:true,formLabel:"레드와인"}
+    ]
+  },
+  {
+    id:"balsamicVinegar",label:"발사믹 식초",aliases:[
+      {names:["발사믹식초","발사믹"],form:"aged",state:"processed",generic:true,genericName:true,formLabel:"숙성"}
+    ]
+  },
+  {
+    id:"chiliPowder",label:"고춧가루",aliases:[
+      {names:["고춧가루","고추가루"],form:"unspecified",state:"dried",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["굵은고춧가루"],form:"coarse",state:"dried",generic:true,formLabel:"굵은"},
+      {names:["고운고춧가루"],form:"fine",state:"dried",generic:true,formLabel:"고운"},
+      {names:["청양고춧가루"],form:"hot",state:"dried",generic:true,formLabel:"청양"}
+    ]
+  },
+  {
+    id:"starch",label:"전분",aliases:[
+      {names:["전분"],form:"unspecified",state:"dry",generic:true,genericName:true,formLabel:"종류 미지정"},
+      {names:["옥수수전분","콘스타치"],form:"corn",state:"dry",generic:true,formLabel:"옥수수"},
+      {names:["감자전분"],form:"potato",state:"dry",generic:true,formLabel:"감자"},
+      {names:["타피오카전분"],form:"tapioca",state:"dry",generic:true,formLabel:"타피오카"}
+    ]
+  },
+  {
+    id:"sesameOil",label:"참기름",aliases:[
+      {names:["참기름"],form:"oil",state:"liquid",generic:true,genericName:true,formLabel:"참기름"}
+    ]
+  },
+  {
+    id:"perillaOil",label:"들기름",aliases:[
+      {names:["들기름"],form:"oil",state:"liquid",generic:true,genericName:true,formLabel:"들기름"}
+    ]
+  },
+  {
+    id:"soybeanSprout",label:"콩나물",aliases:[
+      {names:["콩나물"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"생콩나물"},
+      {names:["다듬은콩나물","손질콩나물"],form:"trimmed",state:"fresh",generic:true,formLabel:"손질"}
+    ]
+  },
+  {
+    id:"mungBeanSprout",label:"숙주",aliases:[
+      {names:["숙주","숙주나물","녹두숙주"],form:"whole",state:"fresh",generic:true,genericName:true,formLabel:"생숙주"},
+      {names:["손질숙주"],form:"trimmed",state:"fresh",generic:true,formLabel:"손질"}
+    ]
+  },
+  {id:"doenjang",label:"된장",aliases:[{names:["된장","집된장","시판된장","재래식된장"],form:"paste",state:"fermented",generic:true,genericName:true,formLabel:"된장"}]},
+  {id:"ssamjang",label:"쌈장",aliases:[{names:["쌈장"],form:"paste",state:"seasoned",generic:true,genericName:true,formLabel:"쌈장"}]},
+  {id:"gochujang",label:"고추장",aliases:[{names:["고추장","태양초고추장"],form:"paste",state:"fermented",generic:true,genericName:true,formLabel:"고추장"}]},
+  {id:"chojang",label:"초장",aliases:[{names:["초장","초고추장"],form:"sauce",state:"seasoned",generic:true,genericName:true,formLabel:"초장"}]},
+  {id:"buldakSauce",label:"불닭소스",aliases:[{names:["불닭소스","불닭볶음면소스","불닭액상소스"],form:"sauce",state:"seasoned",generic:true,genericName:true,formLabel:"액상 소스"}]},
+  {id:"ramenPowder",label:"라면스프",aliases:[{names:["라면스프","라면 스프","라면분말스프","라면분말"],form:"powder",state:"seasoned",generic:true,genericName:true,formLabel:"분말"}]},
+  {id:"paldoBibimjang",label:"팔도비빔장",aliases:[{names:["팔도비빔장","팔도 비빔장","팔도비빔소스"],form:"sauce",state:"seasoned",generic:true,genericName:true,formLabel:"비빔 소스"}]},
+  {id:"bacon",label:"베이컨",aliases:[{names:["베이컨","슬라이스베이컨","베이컨슬라이스","훈제베이컨"],form:"sliced",state:"processed",generic:true,genericName:true,formLabel:"슬라이스"},{names:["두꺼운베이컨","통베이컨"],form:"thick",state:"processed",generic:true,formLabel:"두꺼운·통"}]},
+  {id:"riceCake",label:"떡볶이떡",aliases:[{names:["떡볶이떡","떡볶이 떡"],form:"stick",state:"ready",generic:true,genericName:true,formLabel:"떡볶이떡"},{names:["밀떡"],form:"wheat",state:"ready",generic:true,formLabel:"밀떡"},{names:["쌀떡","쌀떡볶이떡"],form:"rice",state:"ready",generic:true,formLabel:"쌀떡"}]},
+  {id:"noodles",label:"면",aliases:[{names:["소면","국수면"],form:"somyeon",state:"dry",generic:true,formLabel:"소면"},{names:["라면","봉지라면","라면사리"],form:"ramen",state:"dry",generic:true,formLabel:"라면"},{names:["파스타면","스파게티면","스파게티"],form:"pasta",state:"dry",generic:true,formLabel:"파스타면"}]},
+  {id:"curryPowder",label:"카레가루",aliases:[{names:["카레가루","카레분말"],form:"powder",state:"dry",generic:true,genericName:true,formLabel:"분말"}]},
+  {id:"squid",label:"오징어",aliases:[{names:["오징어","생오징어","손질오징어"],form:"whole",state:"raw",generic:true,genericName:true,formLabel:"오징어"}]},
+  {id:"whelk",label:"골뱅이",aliases:[{names:["골뱅이","골뱅이캔","골뱅이통조림"],form:"canned",state:"processed",generic:true,genericName:true,formLabel:"통조림"}]}
+];
+
+const ingredientProfileLookup = new Map();
+ingredientProfiles.forEach(profile=>profile.aliases.forEach(alias=>alias.names.forEach(name=>{
+  ingredientProfileLookup.set(normalizeName(name),{profile,alias});
+})));
+
+const aliasLookup = new Map();
+Object.entries(ingredientAliases).forEach(([key,aliases])=>aliases.forEach(alias=>aliasLookup.set(normalizeName(alias),key)));
+function canonicalKey(name){return aliasLookup.get(normalizeName(name))||null;}
+
+function resolveIngredient(value,mode="inventory"){
+  const raw=String(value||"").trim();
+  const normalized=normalizeName(raw);
+  const found=ingredientProfileLookup.get(normalized);
+  if(!found){
+    return {known:false,baseId:`custom:${normalized}`,label:raw,form:"unclassified",formLabel:"형태 미분류",state:"unclassified",stateLabel:"상태 미분류",genericCompatible:false,normalized};
+  }
+  const {profile,alias}=found;
+  const stateLabels={fresh:"신선",raw:"조리 전",dry:"건조 원물",cooked:"조리됨",dried:"건조·분말",processed:"가공품",frozen:"냉동",canned:"통조림",ready:"조리 전 사용 가능",prepared:"손질됨"};
+  const isGenericRequirement=mode==="requirement"&&alias.genericName===true;
+  return {
+    known:true,baseId:profile.id,label:profile.label,
+    form:isGenericRequirement?"any":alias.form,
+    sourceForm:alias.form,formLabel:isGenericRequirement?"형태 무관":alias.formLabel,
+    state:alias.state,stateLabel:stateLabels[alias.state]||alias.state,
+    genericCompatible:alias.generic===true,
+    preparations:profile.preparations||{},statePreparations:profile.statePreparations||{},normalized
+  };
+}
+
+function compareIngredient(requiredName,availableName){
+  const required=resolveIngredient(requiredName,"requirement");
+  const available=resolveIngredient(availableName,"inventory");
+  if(required.normalized===available.normalized){return {kind:"exact",availableName,note:"이름과 형태가 일치해요."};}
+  if(!required.known||!available.known){return null;}
+  if(required.baseId!==available.baseId)return null;
+  if(required.state===available.state){
+    if(required.form==="any"){
+      if(!available.genericCompatible)return null;
+      return {kind:"variant",availableName,note:`같은 기본 재료(${required.label})예요. 보유 형태는 ${available.formLabel}입니다.`};
+    }
+    if(required.form===available.sourceForm){
+      return {kind:"alias",availableName,note:`같은 재료의 다른 표기예요. (${required.label} · ${available.formLabel})`};
+    }
+    const preparation=available.preparations?.[available.sourceForm]?.[required.form];
+    if(preparation){return {kind:"prepare",availableName,note:preparation};}
+    return null;
+  }
+  const statePreparation=available.statePreparations?.[`${available.state}:${available.sourceForm}`]?.[`${required.state}:${required.sourceForm}`];
+  if(statePreparation)return {kind:"prepare",availableName,note:statePreparation};
+  return null;
+}
+
+function findInventoryMatch(requiredName,availableNames){
+  const matches=availableNames.map(name=>{
+    const result=compareIngredient(requiredName,name);
+    return result?{...result,availableName:name}:null;
+  }).filter(Boolean);
+  const priority={exact:0,alias:1,variant:2,prepare:3};
+  matches.sort((a,b)=>(priority[a.kind]??9)-(priority[b.kind]??9));
+  return matches[0]||null;
+}
+
+function sameInventoryIdentity(firstName,secondName){
+  const first=resolveIngredient(firstName,"inventory");
+  const second=resolveIngredient(secondName,"inventory");
+  if(first.known&&second.known){return first.baseId===second.baseId&&first.state===second.state&&first.sourceForm===second.sourceForm;}
+  return first.normalized===second.normalized;
+}
+
+function ingredientMeta(name){
+  const item=resolveIngredient(name,"inventory");
+  return item.known?`기본 재료: ${item.label} · 형태: ${item.formLabel} · 상태: ${item.stateLabel}`:"";
+}
+function getInventory(){
+  try{const value=JSON.parse(localStorage.getItem(INVENTORY_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&typeof x.name==="string"&&x.name.trim()):[];}
+  catch(error){return [];}
+}
+function getSavedRecipes(){
+  try{const value=JSON.parse(localStorage.getItem(RECIPE_KEY)||"[]");return Array.isArray(value)?value:[];}
+  catch(error){return [];}
+}
+function saveLocal(key,value){localStorage.setItem(key,JSON.stringify(value));}
+function toast(message){const element=$("toast");element.textContent=message;element.classList.add("show");window.setTimeout(()=>element.classList.remove("show"),2400);}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+
+function addIngredients(){
+  const raw=$("newIngredient").value.trim();
+  if(!raw){toast("추가할 재료 이름을 입력해 주세요.");$("newIngredient").focus();return;}
+  const names=[...new Set(raw.split(/[,，、\n]+/).map(x=>x.trim()).filter(Boolean))];
+  const storage=$("ingredientStorage").value;
+  const inventory=getInventory();let added=0,duplicates=0;
+  names.forEach(name=>{
+    if(inventory.some(item=>sameInventoryIdentity(item.name,name))){duplicates++;return;}
+    inventory.push({id:`${Date.now()}_${Math.random().toString(36).slice(2,8)}`,name,storage});added++;
+  });
+  try{saveLocal(INVENTORY_KEY,inventory);$("newIngredient").value="";renderIngredients();renderInventorySummary();toast(added?`${added}개 재료를 저장했어요.${duplicates?` 중복 ${duplicates}개는 제외했어요.`:""}`:"이미 등록된 재료예요.");}
+  catch(error){toast("저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.");}
+}
+function deleteIngredient(id){
+  const inventory=getInventory();const item=inventory.find(x=>x.id===id);if(!item)return;
+  if(!confirm(`'${item.name}' 재료를 목록에서 삭제할까요?`))return;
+  try{saveLocal(INVENTORY_KEY,inventory.filter(x=>x.id!==id));selectedIngredients.delete(item.name);renderIngredients();renderInventorySummary();$("recommendations").innerHTML="";$("substituteResults").innerHTML='<div class="empty">보유 재료가 변경됐어요. 대체 방법을 다시 찾아보세요.</div>';}
+  catch(error){toast("재료를 삭제하지 못했어요.");}
+}
+function renderIngredients(){
+  const inventory=getInventory();const groups=["냉장","냉동","실온"];const labels={"냉장":"냉장 보관","냉동":"냉동 보관","실온":"실온·찬장 보관"};
+  $("ingredientGroups").innerHTML=groups.map(group=>{
+    const items=inventory.filter(item=>item.storage===group);
+    return `<div class="ingredient-group"><p class="group-title">${labels[group]} (${items.length})</p>${items.length?items.map(item=>`<div class="ingredient-entry"><div class="ingredient-entry-main"><button type="button" class="chip ingredient-toggle ${selectedIngredients.has(item.name)?"selected":""}" data-ing="${escapeHTML(item.name)}" aria-pressed="${selectedIngredients.has(item.name)}">${escapeHTML(item.name)}</button>${ingredientMeta(item.name)?`<span class="ingredient-meta">${escapeHTML(ingredientMeta(item.name))}</span>`:""}</div><button type="button" class="ingredient-delete" data-delete-ing="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.name)} 삭제">삭제</button></div>`).join(""):'<p class="sub">아직 등록된 재료가 없어요.</p>'}</div>`;
+  }).join("");
+  $("ingredientGroups").querySelectorAll("[data-ing]").forEach(button=>button.addEventListener("click",()=>{const name=button.dataset.ing;selectedIngredients.has(name)?selectedIngredients.delete(name):selectedIngredients.add(name);renderIngredients();}));
+  $("ingredientGroups").querySelectorAll("[data-delete-ing]").forEach(button=>button.addEventListener("click",()=>deleteIngredient(button.dataset.deleteIng)));
+  $("selectedIngredients").textContent=selectedIngredients.size?`요리 추천에 사용할 재료: ${[...selectedIngredients].join(", ")}`:"요리 추천에 사용할 재료를 선택해 주세요.";
+}
+function parseRecipeIngredientNames(text){
+  return String(text||"").split(/[,，、;；\n]+/).map(part=>{
+    let value=part.trim().replace(/^[-*•\d.)\s]+/,"");
+    value=value.replace(/\([^)]*\)/g,"").trim();
+    value=value.replace(/\d+(?:\.\d+)?(?:\s*[~～-]\s*\d+(?:\.\d+)?)?\s*(?:kg|g|ml|l|큰술|작은술|밀리리터|그램|인분|공기|줄기|줄|개|알|컵|줌|장|쪽|봉|팩|캔|스푼|꼬집)(?=\s|$)/gi,"").trim();
+    value=value.replace(/\s+/g," ").trim();
+    if(["재료","재료:","재료 및 분량","1인분 기준","2인분 기준","기준"].includes(value))return "";
+    return value;
+  }).filter(Boolean);
+}
+function getVoteData(){
+  try{return JSON.parse(localStorage.getItem("cookingHelperRecipeVotes")||'{"counts":{},"voted":[]}');}
+  catch(error){return {counts:{},voted:[]};}
+}
+function voteKey(recipe){return recipe.custom?`custom:${recipe.id}`:`sample:${recipe.name}`;}
+function renderVoteControl(recipe){
+  const data=getVoteData(),key=voteKey(recipe),voted=data.voted.includes(key),count=Number(data.counts[key])||0;
+  return `<div class="vote-row"><button type="button" class="vote-btn ${voted?"voted":""}" data-vote="${escapeHTML(key)}" aria-pressed="${voted}">${voted?"추천했어요 ✓":"👍 추천"}</button><span class="vote-count">추천 ${count}개</span></div>`;
+}
+function renderRecipeCard(recipe,matched,missing,source){
+  const matchedText=matched.map(item=>`${escapeHTML(item.required)} ← ${escapeHTML(item.availableName)}`).join(", ");
+  const prep=matched.filter(item=>item.kind==="prepare");
+  const variant=matched.filter(item=>item.kind==="variant"||item.kind==="alias");
+  const extraNotes=[...prep.map(item=>`${escapeHTML(item.availableName)}: ${escapeHTML(item.note)}`),...variant.map(item=>`${escapeHTML(item.availableName)}: ${escapeHTML(item.note)}`)];
+  const steps=Array.isArray(recipe.steps)?recipe.steps:String(recipe.steps||"").split(/\n+/).filter(Boolean);
+  const fallbackIngredients=Array.isArray(recipe.ingredients)?recipe.ingredients.join(", "):recipe.ingredients;
+  const detailBlock=(title,lines)=>Array.isArray(lines)&&lines.length?`<p><strong>${title}</strong><br>${lines.map(escapeHTML).join("<br>")}</p>`:"";
+  const details=recipe.ingredientLines||recipe.seasoningLines||recipe.optionalLines
+    ? `${detailBlock("필수 재료",recipe.ingredientLines)}${detailBlock("기본 양념",recipe.seasoningLines)}${detailBlock("선택 재료",recipe.optionalLines)}`
+    : `<p><strong>재료</strong><br>${escapeHTML(fallbackIngredients||"")}</p>`;
+  return `<article class="recipe-card"><div><h3>${escapeHTML(recipe.name)}</h3><div class="meta">${source}${recipe.category?` · ${escapeHTML(recipe.category)}`:""} · ${Number(recipe.time)||15}분 · ${escapeHTML(recipe.level||"쉬움")}${recipe.servings?` · ${escapeHTML(recipe.servings)}`:""}</div></div><p>사용 가능: ${matchedText||"등록된 보유 재료와 일치하는 항목 없음"}</p>${extraNotes.length?`<div class="ingredient-match-notes"><strong>재료 형태 확인</strong>${extraNotes.map(note=>`<p>${note}</p>`).join("")}</div>`:""}<p>${missing.length?`추가 필요: ${missing.map(escapeHTML).join(", ")}`:"필요 재료를 모두 가지고 있어요."}</p><div><span class="tag ${missing.length||prep.length?"caution":"positive"}">${missing.length?"일부 재료 추가 필요":prep.length?"손질·조리 후 만들 수 있어요":"바로 만들 수 있어요"}</span></div><details><summary style="cursor:pointer;font-size:13px;font-weight:750">레시피 상세 보기</summary>${details}<p><strong>조리 순서</strong></p><ol style="font-size:13px;padding-left:20px">${steps.map(step=>`<li>${escapeHTML(String(step).replace(/^\s*\d+[.)]\s*/,""))}</li>`).join("")}</ol></details>${renderVoteControl(recipe)}</article>`;
+}
+function renderRecipeRecommendations(){
+  const chosen=[...selectedIngredients];const target=$("recommendations");
+  if(!chosen.length){target.innerHTML='<div class="empty">먼저 등록한 재료 중 요리 추천에 사용할 재료를 선택해 주세요.</div>';return;}
+  const builtIn=sampleRecipes.map((recipe,index)=>({...recipe,id:`sample-${index}`,custom:false}));
+  const personal=getSaved().map(recipe=>({...recipe,custom:true}));
+  const all=[...builtIn,...personal];
+  const ranked=all.map(recipe=>{
+    const required=Array.isArray(recipe.ingredients)?recipe.ingredients:parseRecipeIngredientNames(recipe.ingredients);
+    const optional=recipe.optional||[];
+    const comparisons=required.map(name=>({required:name,match:findInventoryMatch(name,chosen)}));
+    const matched=comparisons.filter(item=>item.match).map(item=>({required:item.required,...item.match}));
+    const missing=comparisons.filter(item=>!item.match&&!optional.some(value=>normalizeName(value)===normalizeName(item.required))).map(item=>item.required);
+    return {...recipe,matched,missing,score:required.length?matched.length/required.length:0};
+  }).filter(recipe=>recipe.matched.length>0).sort((a,b)=>a.missing.length-b.missing.length||b.score-a.score);
+  if(!ranked.length){target.innerHTML='<div class="empty">선택한 재료로 만들 수 있는 레시피를 찾지 못했어요. 재료를 더 선택해 보세요.</div>';return;}
+  target.innerHTML=ranked.slice(0,12).map(recipe=>renderRecipeCard(recipe,recipe.matched,recipe.missing,recipe.custom?"나만의 레시피":"추천 레시피")).join("");
+  bindVoteButtons(target);
+}
+function bindVoteButtons(root){
+  root.querySelectorAll("[data-vote]").forEach(button=>button.addEventListener("click",()=>{
+    const data=getVoteData(),key=button.dataset.vote,index=data.voted.indexOf(key);
+    if(index>=0){data.voted.splice(index,1);data.counts[key]=Math.max(0,(Number(data.counts[key])||0)-1);}
+    else{data.voted.push(key);data.counts[key]=(Number(data.counts[key])||0)+1;}
+    try{saveLocal("cookingHelperRecipeVotes",data);renderSaved();if($("recommendations").innerHTML)renderRecipeRecommendations();}
+    catch(error){toast("추천 저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.");}
+  }));
+}
+
+/* 대체 조합 데이터: 후보 조합이며, 개별 제품·레시피 테스트 전 상태입니다. */
+const substituteDatabase = [
+ {id:"chickenStock",name:"치킨스톡",role:"닭고기 풍미 · 감칠맛 · 염도 · 국물 베이스",options:[
+  {id:"cs-dashida",categories:["stirFry","soup","braise","pasta"],components:["dashida"],status:"조건부 가능",reason:"다시다의 육류·해산물 계열 감칠맛으로 전체적인 감칠맛과 간을 보완할 수 있어요.",difference:"닭고기 풍미가 그대로 재현되지는 않아요. 다시다 제품 종류에 따라 풍미가 달라져요.",caution:"기존 소금·간장과 함께 넣을 때 짠맛이 강해질 수 있으니 간을 보며 조절하세요.",amount:"치킨스톡과 같은 양으로 바로 바꾸지 마세요. 제품 염도와 요리 양에 맞춰 소량부터 넣으세요."},
+  {id:"cs-tuna",categories:["soup","braise"],components:["tunaExtract"],status:"조건부 가능",reason:"참치액의 해산물 감칠맛으로 국물의 맛을 보완할 수 있어요.",difference:"닭고기 풍미 대신 해산물 풍미가 더해져요.",caution:"참치액 자체의 염도가 있으므로 국간장·소금 양을 함께 확인하세요.",amount:"국물에 소량씩 넣고 맛을 확인하세요. 치킨스톡과의 고정 환산 비율은 제공하지 않아요."},
+  {id:"cs-broth",categories:["soup","braise"],components:["broth"],status:"조건부 가능",reason:"멸치·다시마 계열 육수가 국물의 기본 풍미를 보완해요.",difference:"닭고기 육수와 달리 해조류·멸치 풍미가 중심이 돼요.",caution:"찌개나 한식 국물에 더 잘 어울리고, 닭고기 풍미가 중요한 요리에는 차이가 커요.",amount:"완성 국물의 간을 확인하면서 육수로 조리액을 구성하세요."},
+  {id:"cs-oyster",categories:["stirFry","pasta"],components:["oysterSauce"],status:"조건부 가능",reason:"굴소스가 볶음 요리의 감칠맛과 짠맛을 보완할 수 있어요.",difference:"굴 특유의 풍미와 단맛이 추가돼 치킨스톡과 맛이 달라져요.",caution:"굴소스가 요리의 주된 맛을 바꿀 수 있으니 볶음 요리에서만 고려하세요.",amount:"기존 간장·소금 양을 줄일 수 있는지 함께 확인하고 소량부터 사용하세요."},
+  {id:"cs-mushroom",categories:["soup","pasta"],components:["mushroomSeasoning"],status:"조건부 가능",reason:"버섯 조미료의 감칠맛으로 채소·버섯 수프의 풍미를 보완할 수 있어요.",difference:"닭고기 풍미 대신 버섯 향이 강조돼요.",caution:"버섯 향이 요리와 어울리는 경우에만 사용하세요.",amount:"제품의 염도와 권장 사용량을 먼저 확인하세요."}
+ ]},
+ {id:"oysterSauce",name:"굴소스",role:"감칠맛 · 단맛 · 짠맛 · 볶음 소스의 풍미",options:[
+  {id:"os-soy-dashida",categories:["stirFry","pasta","braise"],components:["soySauce","sugar","dashida"],status:"조건부 가능",reason:"간장의 짠맛, 설탕의 단맛, 다시다의 감칠맛을 조합해 볶음 양념의 균형을 보완해요.",difference:"굴 특유의 풍미와 굴소스의 농도는 재현되지 않아요.",caution:"간장과 다시다 모두 염도가 있으므로 소금 추가를 신중하게 하세요.",amount:"세 재료의 정확한 배합은 요리별 검증이 필요해요. 한꺼번에 많이 넣지 말고 맛을 보며 조절하세요."},
+  {id:"os-soy-tuna",categories:["stirFry","pasta","braise"],components:["soySauce","sugar","tunaExtract"],status:"조건부 가능",reason:"간장과 설탕에 참치액의 감칠맛을 더해 볶음 양념을 구성할 수 있어요.",difference:"굴 풍미가 없어지고 해산물 풍미가 달라질 수 있어요.",caution:"참치액은 제품별 염도 차이가 있으니 간장 양도 함께 조절하세요.",amount:"고정 비율을 사용하지 말고 소량씩 섞어 요리의 간을 확인하세요."}
+ ]},
+ {id:"dashida",name:"다시다",role:"육류·해산물 풍미 · 감칠맛 · 염도",options:[
+  {id:"d-chicken",categories:["soup","braise","stirFry"],components:["chickenStock"],status:"조건부 가능",reason:"치킨스톡으로 닭고기 풍미와 감칠맛을 보완할 수 있어요.",difference:"다시다 제품의 쇠고기·해물 풍미와 차이가 날 수 있어요.",caution:"제품 종류와 염도를 확인하고 기존 간을 조정하세요.",amount:"분말과 액상 제품의 사용량은 직접 환산하지 마세요. 제품 표시량을 참고하세요."},
+  {id:"d-tuna",categories:["soup","braise"],components:["tunaExtract"],status:"조건부 가능",reason:"참치액으로 국물의 감칠맛을 보완할 수 있어요.",difference:"액상 해산물 풍미가 더해져 원래 다시다 맛과 달라져요.",caution:"국물 요리에 한정해 고려하고 염도를 확인하세요.",amount:"소량부터 넣어 간을 확인하세요."},
+  {id:"d-broth",categories:["soup","braise"],components:["broth"],status:"조건부 가능",reason:"멸치·다시마 육수의 자연스러운 감칠맛을 활용할 수 있어요.",difference:"분말 조미료보다 맛이 부드럽고 풍미 방향이 달라요.",caution:"볶음이나 짧은 조리에서 육수만으로 같은 맛을 내기는 어려워요.",amount:"국물의 일부 또는 전체 조리액을 육수로 구성하고 간을 따로 확인하세요."},
+  {id:"d-mushroom",categories:["soup","stirFry","pasta"],components:["mushroomSeasoning"],status:"조건부 가능",reason:"버섯 조미료의 감칠맛을 활용할 수 있어요.",difference:"버섯 향이 추가되고 육류 풍미는 약해져요.",caution:"채소 중심 요리나 버섯 풍미가 어울리는 요리에 한정하세요.",amount:"제품별 사용량 표시를 확인하세요."}
+ ]},
+ {id:"tunaExtract",name:"참치액",role:"해산물 풍미 · 감칠맛 · 짠맛",options:[
+  {id:"ta-anchovy",categories:["soup","braise"],components:["anchovySauce"],status:"조건부 가능",reason:"멸치액젓이나 까나리액젓으로 해산물 발효 풍미와 짠맛을 보완할 수 있어요.",difference:"참치액과 향의 강도 및 발효 풍미가 달라요.",caution:"액젓은 향과 염도가 강할 수 있으므로 국물 요리에서 적은 양부터 확인하세요.",amount:"참치액과 같은 양으로 바로 바꾸지 마세요. 소량부터 간을 맞추세요."},
+  {id:"ta-soupsoy-dashida",categories:["soup","braise"],components:["soupSoy","dashida"],status:"조건부 가능",reason:"국간장의 간과 다시다의 감칠맛을 나누어 보완하는 조합이에요.",difference:"참치액의 해산물 풍미는 줄어들어요.",caution:"국간장과 다시다 모두 짠맛이 있으므로 마지막에 간을 맞추세요.",amount:"국물에 조금씩 더하면서 간을 확인하세요."}
+ ]},
+ {id:"mirin",name:"미림",role:"단맛 · 발효 풍미 · 조리용 주류의 향",options:[
+  {id:"mi-cheongju-sugar",categories:["braise","stirFry","grill"],components:["cheongju","sugar"],status:"조건부 가능",reason:"청주가 조리용 술의 향을, 설탕이 단맛을 보완해요.",difference:"미림의 특유의 단맛과 향이 완전히 같지는 않아요.",caution:"청주와 미림의 당도·알코올 함량 차이를 고려하세요.",amount:"청주와 설탕의 정확한 비율은 제품과 레시피에 따라 달라요. 단맛을 확인하며 조절하세요."},
+  {id:"mi-cookingwine-sugar",categories:["braise","stirFry"],components:["cookingWine","sugar"],status:"검증 필요",reason:"요리용 술에 설탕을 더해 단맛을 보완하는 후보 조합이에요.",difference:"맛술 제품 자체에 당분과 염분이 포함된 경우가 있어요.",caution:"제품 뒷면의 원재료와 나트륨·당류 표시를 확인한 뒤 사용하세요.",amount:"제품 성분을 확인하기 전에는 고정 배합을 적용하지 마세요."}
+ ]},
+ {id:"worcestershire",name:"우스터소스",role:"산미 · 단맛 · 발효 풍미 · 향신료 풍미",options:[
+  {id:"wo-soy-vinegar-sugar",categories:["grill","stirFry","pasta","braise"],components:["soySauce","vinegar","sugar"],status:"조건부 가능",reason:"간장·식초·설탕으로 짠맛, 산미, 단맛의 기본 균형을 만들 수 있어요.",difference:"우스터소스 특유의 과일·향신료·발효 풍미는 재현되지 않아요.",caution:"스테이크 소스처럼 우스터소스의 복합 풍미가 중요한 경우에는 차이가 커요.",amount:"세 재료의 배합은 소스 레시피에 따라 달라 고정 비율을 제공하지 않아요."},
+  {id:"wo-soy-vinegar-sugar-ketchup",categories:["grill","pasta","braise"],components:["soySauce","vinegar","sugar","ketchup"],status:"검증 필요",reason:"케첩을 더하면 토마토의 단맛과 산미를 추가로 보완할 수 있어요.",difference:"토마토 풍미와 점도가 더해져 원래 소스와 달라져요.",caution:"케첩의 당도와 산미가 강할 수 있어 기존 설탕·식초 양을 줄여야 할 수 있어요.",amount:"맛을 보며 조금씩 섞으세요. 고정 비율은 검증 전입니다."}
+ ]},
+ {id:"teriyaki",name:"데리야끼 소스",role:"간장 베이스 · 단맛 · 윤기 · 농도",options:[
+  {id:"te-soy-sugar-mirin",categories:["grill","braise","stirFry"],components:["soySauce","sugar","mirin"],status:"조건부 가능",reason:"간장·설탕·미림을 조합해 데리야끼 양념의 기본적인 짠맛과 단맛을 만들 수 있어요.",difference:"시판 소스보다 농도와 윤기가 다르고 제품별 풍미 차이가 있어요.",caution:"졸이는 과정에서 짠맛과 단맛이 농축될 수 있어요.",amount:"요리 양과 졸이는 정도에 따라 배합이 달라져 고정 비율을 안내하지 않아요."},
+  {id:"te-soy-sugar-cheongju",categories:["grill","braise"],components:["soySauce","sugar","cheongju"],status:"조건부 가능",reason:"미림이 없을 때 청주와 설탕으로 술 향과 단맛을 보완하는 조합이에요.",difference:"미림보다 단맛과 향의 균형이 달라질 수 있어요.",caution:"청주를 사용하면 설탕의 양과 졸이는 정도를 함께 조절해야 해요.",amount:"고정 비율은 검증 전이며 소량씩 조절하세요."}
+ ]},
+ {id:"sriracha",name:"스리라차·핫소스",role:"매운맛 · 산미 · 마늘 향 · 단맛",options:[
+  {id:"sr-gochujang-vinegar-sugar",categories:["stirFry","dip","pasta"],components:["gochujang","vinegar","sugar"],status:"조건부 가능",reason:"고추장의 매운맛과 발효 풍미에 식초의 산미, 설탕의 단맛을 더해 균형을 보완할 수 있어요.",difference:"스리라차보다 발효된 고추장 풍미와 점도가 강해져요.",caution:"고추장 자체에 단맛과 염분이 있으므로 설탕·간장 추가량을 확인하세요.",amount:"고추장 제품의 당도와 매운맛에 따라 달라지므로 조금씩 섞으세요."},
+  {id:"sr-flakes-garlic-vinegar-sugar",categories:["stirFry","dip"],components:["chiliFlakes","garlic","vinegar","sugar"],status:"검증 필요",reason:"고춧가루와 마늘로 매운맛·향을 만들고 식초와 설탕으로 산미·단맛을 보완하는 후보 조합이에요.",difference:"스리라차의 매끄러운 질감과 발효된 고추 풍미는 달라요.",caution:"고춧가루의 입자감과 매운 정도가 제품별로 달라요.",amount:"액상 소스와 같은 양으로 환산할 수 없어요. 소량으로 농도를 조절하세요."}
+ ]},
+ {id:"butter",name:"버터",role:"지방 · 버터 향 · 풍미 · 제과 구조",purposeOptions:[
+  {value:"saute",label:"볶거나 굽는 용도",hint:"팬에 재료가 달라붙지 않도록 지방을 사용하거나 볶는 상황이에요."},
+  {value:"finish",label:"마무리 풍미를 더하는 용도",hint:"버터 특유의 향을 더하는 용도라서 식용유로 바꾸면 풍미가 달라져요."},
+  {value:"meltedBaking",label:"녹여서 반죽에 넣는 용도",hint:"반죽의 수분·지방 비율과 최종 질감이 달라질 수 있어요."},
+  {value:"creaming",label:"설탕과 버터를 크림화하는 용도",hint:"공기를 포집하는 구조가 중요해 일반 식용유로 대체하기 어려워요."}
+ ],options:[
+  {id:"bu-oil-saute",categories:["stirFry","grill","pasta"],purposes:["saute"],components:["vegetableOil"],status:"조건부 가능",reason:"볶거나 굽는 과정에서 필요한 지방 역할을 식용유가 대신할 수 있어요.",difference:"버터의 고소한 향과 우유 고형분 풍미는 사라져요.",caution:"버터 향이 요리의 핵심인 경우에는 결과가 달라져요.",amount:"버터와 식용유는 성분이 달라 동일한 양으로 단순 환산하지 마세요. 조리 과정에 필요한 만큼 사용하세요."},
+  {id:"bu-olive-finish",categories:["pasta","salad","grill"],purposes:["finish"],components:["oliveOil"],status:"조건부 가능",reason:"올리브유가 마무리 지방과 향을 더할 수 있어요.",difference:"버터의 유제품 향 대신 올리브 향이 더해져요.",caution:"올리브유 향이 요리와 어울리는지 확인하세요.",amount:"마무리용으로 소량 사용하고 맛을 확인하세요."},
+  {id:"bu-margarine-baking",categories:["baking"],purposes:["meltedBaking"],components:["margarine"],status:"조건부 가능",reason:"마가린은 지방 성분과 사용 방식이 버터와 비슷해 일부 반죽에서 대체 후보가 될 수 있어요.",difference:"제품의 수분·지방 함량과 향이 버터와 달라 결과가 달라질 수 있어요.",caution:"제품 표시사항을 확인하고 레시피별로 테스트해야 해요.",amount:"제품별 지방 함량이 다르므로 무조건 1:1이라고 단정하지 않아요."}
+ ]},
+ {id:"cream",name:"생크림",role:"지방 · 크리미한 질감 · 농도 · 휘핑 구조",purposeOptions:[
+  {value:"heated",label:"가열하는 소스·수프",hint:"가열해서 소스나 수프의 부드러움과 농도를 만드는 경우예요."},
+  {value:"whipped",label:"휘핑·무스·차가운 디저트",hint:"공기를 머금는 구조가 중요해 우유와 버터 조합으로 대체하기 어려워요."}
+ ],options:[
+  {id:"cr-milk-butter",categories:["pasta","soup","braise"],purposes:["heated"],components:["milk","butter"],status:"조건부 가능",reason:"우유가 수분을, 버터가 지방과 풍미를 보완해 가열 소스의 부드러운 질감을 만들 수 있어요.",difference:"생크림보다 농도와 지방 함량이 낮거나 달라질 수 있고 휘핑은 되지 않아요.",caution:"휘핑크림·무스·차가운 디저트에는 사용하지 마세요. 소스 농도는 별도로 확인해야 해요.",amount:"생크림과 같은 양으로 바로 대체하지 마세요. 소스의 농도를 보며 우유와 버터를 조절하세요."}
+ ]},
+ {id:"parmesan",name:"파마산 치즈",role:"숙성 치즈 풍미 · 짠맛 · 감칠맛",options:[
+  {id:"pa-grana",categories:["pasta"],components:["grana"],status:"조건부 가능",reason:"그라나 파다노는 파마산과 비슷한 숙성 경성 치즈로 파스타와 리조또에 활용할 수 있어요.",difference:"향과 짠맛의 강도가 다를 수 있어요.",caution:"제품별 숙성도와 염도를 확인하세요.",amount:"갈아서 조금씩 넣고 간을 확인하세요."},
+  {id:"pa-pecorino",categories:["pasta"],components:["pecorino"],status:"조건부 가능",reason:"페코리노 로마노도 숙성 경성 치즈로 파스타의 짠맛과 풍미를 더할 수 있어요.",difference:"양젖 치즈 특유의 향과 짠맛이 더 강할 수 있어요.",caution:"파마산과 같은 양으로 넣으면 짤 수 있어요.",amount:"소량부터 갈아 넣고 간을 확인하세요."}
+ ]},
+ {id:"coconutMilk",name:"코코넛밀크",role:"코코넛 향 · 지방 · 크리미한 질감",purposeOptions:[
+  {value:"texture",label:"크리미한 질감만 필요한 경우",hint:"코코넛 향이 핵심이 아니라 질감만 부드럽게 만들려는 상황이에요."},
+  {value:"aroma",label:"코코넛 향이 중요한 경우",hint:"태국식 커리 등 코코넛 향이 요리의 핵심이면 대체가 어렵습니다."}
+ ],options:[
+  {id:"co-milk-cream",categories:["soup","braise","pasta"],purposes:["texture"],components:["milk","cream"],status:"조건부 가능",reason:"우유와 생크림으로 수분과 지방을 보완해 일부 요리의 크리미한 질감을 만들 수 있어요.",difference:"코코넛 고유의 향은 재현되지 않아요.",caution:"코코넛 풍미가 핵심인 커리나 디저트에는 적절한 대체가 아니에요.",amount:"코코넛밀크와 같은 양으로 단순 환산하지 말고 원하는 농도를 확인하세요."}
+ ]},
+ {id:"balsamic",name:"발사믹 식초",role:"산미 · 숙성된 단맛 · 향",options:[
+  {id:"ba-redwine-sugar",categories:["salad","grill","pasta"],components:["redWineVinegar","sugar"],status:"조건부 가능",reason:"레드와인 식초의 산미와 설탕의 단맛으로 일부 드레싱과 소스의 균형을 보완할 수 있어요.",difference:"발사믹의 숙성 향과 농도는 재현되지 않아요.",caution:"발사믹 글레이즈처럼 농도가 중요한 경우에는 적절하지 않아요.",amount:"산미와 단맛을 조금씩 조절하세요. 고정 비율은 검증 전입니다."},
+  {id:"ba-redwine-honey",categories:["salad","grill"],components:["redWineVinegar","honey"],status:"조건부 가능",reason:"꿀로 단맛과 점성을 일부 보완할 수 있어요.",difference:"꿀 향이 더해지고 발사믹의 숙성 풍미와는 달라요.",caution:"꿀의 단맛이 강하므로 소량씩 조절하세요.",amount:"드레싱을 섞으며 맛을 확인하세요."}
+ ]},
+ {id:"whiteWine",name:"화이트와인",role:"산미 · 향 · 팬 바닥의 풍미를 풀어내는 역할",options:[
+  {id:"ww-cheongju",categories:["pasta","soup","braise","grill"],components:["cheongju"],status:"조건부 가능",reason:"청주를 가열 조리에 사용하면 일부 알코올·향의 역할을 보완할 수 있어요.",difference:"화이트와인의 산미와 과일 향은 재현되지 않아요.",caution:"와인 향과 산미가 핵심인 소스에서는 결과가 달라져요.",amount:"같은 양으로 단순 환산하지 말고 요리의 향과 수분을 확인하며 사용하세요."}
+ ]},
+ {id:"peanutButter",name:"땅콩버터",role:"견과 풍미 · 지방 · 점도 · 고소함",options:[
+  {id:"pb-tahini",categories:["dip","stirFry","salad"],components:["tahini"],status:"조건부 가능",reason:"타히니는 참깨의 지방과 고소함, 점도를 제공해 일부 소스와 드레싱에 활용할 수 있어요.",difference:"땅콩 풍미 대신 참깨 풍미가 나요.",caution:"땅콩 맛이 핵심인 사테 소스 등에서는 동일한 맛을 낼 수 없어요.",amount:"소스의 농도를 확인하며 조금씩 섞으세요."},
+  {id:"pb-almond",categories:["dip","stirFry","salad"],components:["almondButter"],status:"조건부 가능",reason:"아몬드버터는 견과류의 지방과 고소함을 일부 보완할 수 있어요.",difference:"아몬드 고유의 향과 질감이 더해져요.",caution:"땅콩 맛이 중요한 요리에는 적절하지 않아요. 알레르기 여부도 확인하세요.",amount:"제품의 점도와 당도를 확인해 소량씩 사용하세요."}
+ ]}
+];
+
+const purposeLabels = {
+  saute:"볶거나 굽는 용도",finish:"마무리 풍미를 더하는 용도",meltedBaking:"녹여서 반죽에 넣는 용도",creaming:"설탕과 버터를 크림화하는 용도",
+  heated:"가열하는 소스·수프",whipped:"휘핑·무스·차가운 디저트",texture:"크리미한 질감만 필요한 경우",aroma:"코코넛 향이 중요한 경우"
+};
+function populateMissingIngredients(){
+  $("missingIngredient").innerHTML=substituteDatabase.map(item=>`<option value="${item.id}">${escapeHTML(item.name)}</option>`).join("");
+  renderPurposeOptions();
+}
+function renderPurposeOptions(){
+  const target=substituteDatabase.find(item=>item.id===$("missingIngredient").value);
+  const field=$("purposeField");const select=$("usagePurpose");
+  if(!target||!target.purposeOptions){field.hidden=true;select.innerHTML="";return;}
+  field.hidden=false;
+  select.innerHTML='<option value="">사용 목적을 선택해 주세요</option>'+target.purposeOptions.map(option=>`<option value="${option.value}">${escapeHTML(option.label)}</option>`).join("");
+  $("purposeHint").textContent=target.purposeOptions[0]?.hint||"";
+}
+function updatePurposeHint(){
+  const target=substituteDatabase.find(item=>item.id===$("missingIngredient").value);const choice=target?.purposeOptions?.find(item=>item.value===$("usagePurpose").value);
+  $("purposeHint").textContent=choice?.hint||"재료를 사용하는 목적을 선택해 주세요.";
+}
+function renderInventorySummary(){
+  const inventory=getInventory();const recognized=inventory.filter(item=>canonicalKey(item.name)||resolveIngredient(item.name).known);
+  $("subInventorySummary").innerHTML=`<strong>현재 등록된 재료 ${inventory.length}개 · 대체 검색에 인식된 재료 ${recognized.length}개</strong><p class="sub">${recognized.length?`대체 검색에서 확인할 보유 재료: ${recognized.map(item=>escapeHTML(item.name)).join(", ")}`:"아직 대체 검색에 활용할 수 있는 양념·조미료가 등록되지 않았어요. 위 재료 선택에서 간장, 설탕, 다시다, 참치액 등 실제 보유한 재료를 등록해 주세요."}</p>`;
+}
+function getAvailableKeys(){
+  const available=new Set();getInventory().forEach(item=>{const key=canonicalKey(item.name);if(key)available.add(key);});return available;
+}
+function getSourceNamesForKey(key){
+  return getInventory().filter(item=>canonicalKey(item.name)===key).map(item=>item.name);
+}
+function renderSubstituteResults(){
+  const target=substituteDatabase.find(item=>item.id===$("missingIngredient").value);
+  const category=$("dishCategory").value;const purpose=$("usagePurpose").value;
+  const result=$("substituteResults");
+  if(!target){result.innerHTML='<div class="empty">대체할 재료를 선택해 주세요.</div>';return;}
+  if(target.purposeOptions&&!purpose){result.innerHTML='<div class="empty">이 재료가 요리에서 어떤 역할을 하는지 먼저 선택해 주세요. 사용 목적에 따라 대체 가능 여부가 달라져요.</div>';return;}
+  const available=getAvailableKeys();
+  const eligible=target.options.filter(option=>option.categories.includes(category)&&(!option.purposes||option.purposes.includes(purpose)));
+  const matches=eligible.filter(option=>option.components.every(key=>available.has(key)));
+  const inventory=getInventory();
+  if(matches.length===0){
+    if(!inventory.length){result.innerHTML='<div class="empty">등록된 보유 재료가 없어요. 먼저 재료 선택에서 실제로 가지고 있는 양념과 조미료를 등록해 주세요.</div>';return;}
+    const missingKeys=[...new Set(eligible.flatMap(option=>option.components).filter(key=>!available.has(key)))];
+    const missingLabels=missingKeys.map(key=>ingredientAliases[key]?.[0]||key);
+    const blockedMessage=target.id==="butter"&&purpose==="creaming"?"설탕과 버터를 크림화하는 과정은 지방에 공기를 넣어 구조를 만드는 것이 중요해 일반 식용유나 액상 지방으로 대체하기 어려워요.":target.id==="cream"&&purpose==="whipped"?"휘핑이나 무스는 공기를 머금는 지방 구조가 중요해 우유와 버터 조합으로 대체할 수 없어요.":target.id==="coconutMilk"&&purpose==="aroma"?"코코넛 향이 요리의 핵심이라면 일반 우유나 생크림 조합은 같은 맛을 내지 못해 대체 추천하지 않아요.":"현재 요리 유형에 적용할 후보 조합의 재료를 모두 보유하고 있지 않아요.";
+    result.innerHTML=`<div class="empty"><strong style="color:var(--text)">현재 보유 재료로는 적절한 조합을 찾지 못했어요.</strong><p style="margin:8px 0 0">${escapeHTML(blockedMessage)}</p>${missingLabels.length?`<p style="margin:8px 0 0">후보 조합에 포함되지만 현재 등록되지 않은 재료: ${missingLabels.map(escapeHTML).join(", ")}</p>`:""}<p style="margin:8px 0 0">없는 재료를 억지로 대체하지 않는 것이 더 나은 경우도 있어요. 다른 요리 유형이나 재료를 선택해 보세요.</p></div>`;
+    return;
+  }
+  result.innerHTML=`<p class="sub" style="margin:14px 0 8px">내 보유 재료와 요리 유형에 맞는 후보 ${matches.length}개</p><div class="replacement-results">${matches.map(option=>{
+    const componentNames=option.components.map(key=>getSourceNamesForKey(key)[0]||ingredientAliases[key]?.[0]||key);
+    const statusClass=option.status==="대체 가능"?"positive":option.status==="대체 어려움"?"blocked":"caution";
+    return `<article class="replacement-card"><div class="replacement-title"><div><div class="combo">${componentNames.map(escapeHTML).join(" + ")}</div><div class="status-line">보유한 재료로 구성 가능한 조합</div></div><span class="status ${statusClass}">${escapeHTML(option.status)}</span></div><p>${escapeHTML(option.reason)}</p><div class="detail"><div class="detail-row"><span>맛의 변화</span><strong>${escapeHTML(option.difference)}</strong></div><div class="detail-row"><span>주의사항</span><strong>${escapeHTML(option.caution)}</strong></div><div class="detail-row"><span>사용량 안내</span><strong>${escapeHTML(option.amount)}</strong></div></div><div class="status-line">데이터 상태: 요리별 실사용 검증 전 · 자동 환산하지 않음</div></article>`;
+  }).join("")}</div>`;
+}
+
+function getSaved(){return getSavedRecipes();}
+function renderSaved(){
+  const items=getSaved();const element=$("savedRecipes");
+  if(!items.length){element.innerHTML='<div class="empty">아직 저장한 레시피가 없어요. 위에서 첫 레시피를 등록해 보세요!</div>';return;}
+  element.innerHTML=items.map(recipe=>{
+    const steps=String(recipe.steps||"").split(/\n+/).filter(Boolean);
+    const ingredients=String(recipe.ingredients||"");
+    return `<article class="saved-item"><div class="saved-main"><button type="button" class="saved-title" data-detail="${escapeHTML(recipe.id)}">${escapeHTML(recipe.name)}</button><p>${Number(recipe.time)||15}분 · ${escapeHTML(recipe.level||"쉬움")}</p></div><div class="actions"><button type="button" class="btn secondary small" data-edit="${escapeHTML(recipe.id)}">수정</button><button type="button" class="btn danger small" data-delete="${escapeHTML(recipe.id)}">삭제</button></div><div class="saved-detail" data-detail-panel="${escapeHTML(recipe.id)}" hidden><p><strong>재료와 분량</strong><br>${escapeHTML(ingredients)}</p><p><strong>조리 순서</strong></p><ol>${steps.map(step=>`<li>${escapeHTML(step.replace(/^\s*\d+[.)]\s*/,""))}</li>`).join("")}</ol>${renderVoteControl({...recipe,custom:true})}</div></article>`;
+  }).join("");
+  element.querySelectorAll("[data-detail]").forEach(button=>button.addEventListener("click",()=>{
+    const panel=element.querySelector(`[data-detail-panel="${CSS.escape(button.dataset.detail)}"]`);
+    if(panel)panel.hidden=!panel.hidden;
+  }));
+  element.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",()=>editRecipe(button.dataset.edit)));
+  element.querySelectorAll("[data-delete]").forEach(button=>button.addEventListener("click",()=>deleteRecipe(button.dataset.delete)));
+  bindVoteButtons(element);
+}
+
+function resetForm(){
+  $("recipeForm").reset();$("editId").value="";$("recipeTime").value=15;$("saveRecipe").textContent="레시피 저장하기";$("cancelEdit").hidden=true;
+}
+function editRecipe(id){
+  const recipe=getSaved().find(item=>item.id===id);if(!recipe)return;
+  $("editId").value=recipe.id;$("recipeName").value=recipe.name;$("recipeIngredients").value=recipe.ingredients;$("recipeSteps").value=recipe.steps;$("recipeTime").value=recipe.time;$("recipeLevel").value=recipe.level;$("saveRecipe").textContent="수정 내용 저장하기";$("cancelEdit").hidden=false;$("myrecipes").scrollIntoView({behavior:"smooth"});
+}
+function deleteRecipe(id){
+  if(!confirm("이 레시피를 삭제할까요?"))return;
+  try{saveLocal(RECIPE_KEY,getSaved().filter(item=>item.id!==id));renderSaved();if($("editId").value===id)resetForm();toast("레시피를 삭제했어요.");}
+  catch(error){toast("레시피 삭제에 실패했어요.");}
+}
+
+$("recipeForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  const items=getSaved();const id=$("editId").value||String(Date.now());
+  const item={id,name:$("recipeName").value.trim(),ingredients:$("recipeIngredients").value.trim(),steps:$("recipeSteps").value.trim(),time:Number($("recipeTime").value)||15,level:$("recipeLevel").value};
+  if(!item.name||!item.ingredients||!item.steps){toast("필수 항목을 모두 입력해 주세요.");return;}
+  const index=items.findIndex(value=>value.id===id);if(index>=0)items[index]=item;else items.unshift(item);
+  try{saveLocal(RECIPE_KEY,items);renderSaved();resetForm();toast(index>=0?"레시피를 수정했어요.":"레시피를 저장했어요.");}
+  catch(error){toast("저장 공간이 부족하거나 브라우저 저장이 제한되어 있어요.");}
+});
+$("cancelEdit").addEventListener("click",resetForm);
+$("addIngredient").addEventListener("click",addIngredients);
+$("newIngredient").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addIngredients();}});
+$("findRecipes").addEventListener("click",()=>{renderRecipeRecommendations();$("recommendations").scrollIntoView({behavior:"smooth",block:"nearest"});});
+$("clearIngredients").addEventListener("click",()=>{selectedIngredients.clear();renderIngredients();$("recommendations").innerHTML="";});
+$("missingIngredient").addEventListener("change",()=>{renderPurposeOptions();$("substituteResults").innerHTML='<div class="empty">사용 목적과 요리 유형을 확인한 뒤 대체 방법을 찾아보세요.</div>';});
+$("usagePurpose").addEventListener("change",()=>{updatePurposeHint();$("substituteResults").innerHTML='<div class="empty">대체 방법 찾기를 눌러 보유 재료와 맞는 조합을 확인하세요.</div>';});
+$("dishCategory").addEventListener("change",()=>{$("substituteResults").innerHTML='<div class="empty">요리 유형이 변경됐어요. 대체 방법을 다시 찾아보세요.</div>';});
+$("findSubstitutes").addEventListener("click",renderSubstituteResults);
+
+$("recipeCountNote").textContent=`기본 제공 레시피 ${sampleRecipes.length}개 · 나만의 레시피도 함께 검색해요.`;
+populateMissingIngredients();renderIngredients();renderInventorySummary();renderSaved();
+</script>
+</body>
+</html>
